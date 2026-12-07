@@ -1334,6 +1334,20 @@ class Settings:
         max=300,
         causes_expensive_game_update=True,
     )
+    perf_frontline_units_free_supply: int = bounded_int_option(
+        "Free ground units deployed per frontline base (without ammo depots)",
+        page=MISSION_GENERATOR_PAGE,
+        section=PERFORMANCE_SECTION,
+        default=15,
+        min=0,
+        max=300,
+        detail=(
+            "Base number of ground units a control point can deploy to the front "
+            "line. Each living connected ammo depot adds 12 more, up to the "
+            "maximum set above."
+        ),
+        causes_expensive_game_update=True,
+    )
     perf_infantry: bool = boolean_option(
         "Generate infantry squads alongside vehicles",
         page=MISSION_GENERATOR_PAGE,

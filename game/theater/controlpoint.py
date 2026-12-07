@@ -98,6 +98,7 @@ if TYPE_CHECKING:
     from game.transfers import PendingTransfers
     from .conflicttheater import ConflictTheater
 
+# Default of the perf_frontline_units_free_supply setting; kept for reference.
 FREE_FRONTLINE_UNIT_SUPPLY: int = 15
 AMMO_DEPOT_FRONTLINE_UNIT_CONTRIBUTION: int = 12
 TRIGGER_RADIUS_CAPTURE = 3000
@@ -1219,7 +1220,7 @@ class ControlPoint(MissionTarget, SidcDescribable, ABC):
         return min(
             self.coalition.game.settings.perf_frontline_units_max_supply,
             (
-                FREE_FRONTLINE_UNIT_SUPPLY
+                self.coalition.game.settings.perf_frontline_units_free_supply
                 + ammo_depot_count * AMMO_DEPOT_FRONTLINE_UNIT_CONTRIBUTION
             ),
         )
