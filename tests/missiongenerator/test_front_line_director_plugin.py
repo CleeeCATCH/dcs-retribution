@@ -283,10 +283,14 @@ def test_defenders_occupy_battle_positions_and_reserves_hide(lua: Any) -> None:
     # Red defends facing south: its battle position is on its side of the hill.
     x, _ = lua.eval("lastDestination('red-tank')")
     assert x >= 1000
-    # Both reserves moved to cover, the attacking blue tank kept its route.
+    # Both reserves moved to cover, the attacking blue tank advances on the
+    # objective.
     assert lua.eval("lastDestination('red-reserve')") is not None
     assert lua.eval("lastDestination('blue-reserve')") is not None
-    assert lua.eval("lastDestination('blue-tank')") is None
+    assert lua.eval("groupState('blue-tank')") == "ADVANCING"
+    obj_x = lua.eval("FLD.frontLines[1].sectors[1].objX")
+    x, _ = lua.eval("lastDestination('blue-tank')")
+    assert x == pytest.approx(obj_x, abs=1)
     assert lua.eval("groupState('blue-reserve')") == "RESERVE"
 
 

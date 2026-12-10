@@ -886,10 +886,13 @@ function FLD.setup(front)
                 -- follow to a firing position short of it.
                 local key = group.side .. (group.sector or 0)
                 if ASSAULT_ROLES[group.role] then
-                    local ox, oz = T.offset(sector.objX, sector.objZ, side.heading + 90, lateralSlot(slots, key))
-                    if FLD.routeTo(group.name, ox, oz, SPEED_ASSAULT) then
-                        FLD.setFireAtWill(group.name, true)
-                        group.state = "ATTACKING"
+                    local gx, gz = FLD.groupPosition(group.name)
+                    if gx and distance(gx, gz, sector.objX, sector.objZ) > FLD.config.objectiveRadius then
+                        local ox, oz = T.offset(sector.objX, sector.objZ, side.heading + 90, lateralSlot(slots, key))
+                        if FLD.routeTo(group.name, ox, oz, SPEED_ASSAULT) then
+                            FLD.setFireAtWill(group.name, true)
+                            group.state = "ADVANCING"
+                        end
                     end
                 else
                     local bx, bz = T.offset(sector.objX, sector.objZ, side.heading + 180, FLD.config.supportStandoff)
@@ -1012,7 +1015,8 @@ function FLD.consolidate(front, sideName)
     for _, group in ipairs(front.groups) do
         local sector = front.sectors[group.sector or 0]
         if sector and group.side == sideName and MANEUVER_ROLES[group.role]
-            and (group.state == "IDLE" or group.state == "COUNTER" or group.state == "RAIDING")
+            and (group.state == "IDLE" or group.state == "COUNTER" or group.state == "RAIDING"
+                or group.state == "ADVANCING")
             and sideHolding(sector) == sideName then
             local x, z = FLD.groupPosition(group.name)
             if x and distance(x, z, sector.objX, sector.objZ) <= FLD.config.objectiveRadius * 1.5 then
@@ -1341,6 +1345,7 @@ function FLD.taskForceWork(front, sideName, key, members)
             -- Take the sector's objective on the front line before pushing
             -- on past it.
             tx, tz, targetName = sector.objX, sector.objZ, sector.label
+            state = "ADVANCING"
         else
             state = "EXPLOITING"
             tx, tz, targetName = FLD.exploitationTarget(front, sideName, cx, cz)
@@ -1399,7 +1404,7 @@ function FLD.taskForceWork(front, sideName, key, members)
     return false
 end
 
-local IDLE_STATES = { IDLE = true, HOLDING = true, ATTACKING = true }
+local IDLE_STATES = { IDLE = true, HOLDING = true, ATTACKING = true, ADVANCING = true }
 
 -- Nobody sits idle. The groups of a sector form one task force: once none of
 -- them has moved or been in contact for a while, the whole task force is
@@ -1623,7 +1628,7 @@ function FLD.exploit(front, sideName)
             for _, group in ipairs(front.groups) do
                 if group.side == sideName and group.sector == sector.index and ASSAULT_ROLES[group.role]
                     and (group.state == "HOLDING" or group.state == "IDLE" or group.state == "COUNTER"
-                        or group.state == "ATTACKING") then
+                        or group.state == "ATTACKING" or group.state == "ADVANCING") then
                     if FLD.routeTo(group.name, x, z, SPEED_ASSAULT) then
                         group.state = "EXPLOITING"
                         group.exploitX, group.exploitZ = x, z
@@ -1744,7 +1749,7 @@ function FLD.artilleryTargets(front, sideName, now)
                 local score = TARGET_PRIORITY[group.role] or 2
                 local kind = group.role == "SHORAD" and "air defence" or "armor"
                 if group.state == "COUNTER" or group.state == "EXPLOITING" or group.state == "ATTACKING"
-                    or group.state == "CLEARING" then
+                    or group.state == "ADVANCING" or group.state == "CLEARING" then
                     score = math.max(score, 5)
                 end
                 for _, sector in ipairs(front.sectors) do
