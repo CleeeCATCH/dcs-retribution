@@ -1,4 +1,5 @@
 name: R-77-1 (AA-12 Adder B)
+type: AAM_RADAR
 year: 2015
 fallback: R-77
 clsids:

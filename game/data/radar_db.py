@@ -271,7 +271,6 @@ UNITS_WITH_RADAR = {
     vwv.USS_Epperson,
     vwv.USS_Everett_F_Larson,
     vwv.USNS_Card,
-    vwv.USS_The_Sullivans,
     imap.IranFAC_MG,
     imap.IranFAC_MG_AShM,
     cmap.CH_Type022,
