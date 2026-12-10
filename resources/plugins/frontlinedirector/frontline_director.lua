@@ -73,7 +73,7 @@ FLD.config = {
     -- Distance pushed past the objective when exploiting.
     exploitDistance = 4000,
     -- The enemy base is the exploitation target when it is this close.
-    exploitBaseDistance = 15000,
+    exploitBaseDistance = 20000,
     -- An exploiting group this close to its target pushes on to the next one.
     exploitArrivalDistance = 600,
     -- Exploiting groups stop to fight enemies this close before pushing on.
@@ -1183,7 +1183,13 @@ function FLD.exploitationTarget(front, sideName, fromX, fromZ)
         or distance(fromX, fromZ, side.enemyBaseX, side.enemyBaseZ) <= FLD.config.exploitBaseDistance) then
         return side.enemyBaseX, side.enemyBaseZ, "the enemy base"
     end
-    local x, z = T.offset(fromX, fromZ, side.heading, FLD.config.exploitDistance)
+    -- Bound toward the enemy base itself, not along the side's fixed forward
+    -- heading, which is square to the front line and drifts off the axis.
+    local heading = side.heading
+    if side.enemyBaseX then
+        heading = math.deg(math.atan2(side.enemyBaseZ - fromZ, side.enemyBaseX - fromX))
+    end
+    local x, z = T.offset(fromX, fromZ, heading, FLD.config.exploitDistance)
     local keyX, keyZ, keyH = T.findKeyTerrain(x, z, FLD.config.keyTerrainRadius)
     return keyX, keyZ, string.format("Hill %d", math.floor(keyH + 0.5))
 end
