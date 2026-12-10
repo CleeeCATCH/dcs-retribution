@@ -304,6 +304,20 @@ function T.clearPath(x1, z1, x2, z2)
     return true
 end
 
+-- A land waypoint that gets from one point to another without crossing
+-- water, found beside the midpoint of the direct line, nil when none exists.
+function T.detour(x1, z1, x2, z2)
+    local mx, mz = (x1 + x2) / 2, (z1 + z2) / 2
+    local heading = math.deg(math.atan2(z2 - z1, x2 - x1))
+    for _, lateral in ipairs({ 500, -500, 1000, -1000, 2000, -2000, 3500, -3500 }) do
+        local wx, wz = T.offset(mx, mz, heading + 90, lateral)
+        if T.isGround(wx, wz) and T.clearPath(x1, z1, wx, wz) and T.clearPath(wx, wz, x2, z2) then
+            return wx, wz
+        end
+    end
+    return nil
+end
+
 function T.isRoad(x, z)
     return land.getSurfaceType({ x = x, y = z }) == land.SurfaceType.ROAD
 end
@@ -548,18 +562,18 @@ function FLD.routeTo(name, x, z, speed, action)
     if not x then
         return false
     end
+    local points = { routePoint(fromX, fromZ, speed, action) }
     if not T.clearPath(fromX, fromZ, x, z) then
-        -- Water in the way: let DCS find the way round by road.
-        action = "On Road"
+        -- Water in the way: go round it cross-country through a waypoint
+        -- beside the direct line. Never force roads, which sends groups on
+        -- long detours; without a way round, drive straight at the target.
+        local wx, wz = T.detour(fromX, fromZ, x, z)
+        if wx then
+            table.insert(points, routePoint(wx, wz, speed, action))
+        end
     end
-    local mission = {
-        id = "Mission",
-        params = {
-            route = {
-                points = { routePoint(fromX, fromZ, speed, action), routePoint(x, z, speed, action) },
-            },
-        },
-    }
+    table.insert(points, routePoint(x, z, speed, action))
+    local mission = { id = "Mission", params = { route = { points = points } } }
     group:getController():setTask(mission)
     return true
 end

@@ -1269,13 +1269,17 @@ def test_units_never_drive_into_the_sea(lua: Any) -> None:
     assert abs(z) < 2100
 
 
-def test_route_across_a_bay_goes_by_road(lua: Any) -> None:
+def test_route_across_a_bay_goes_round_it_off_road(lua: Any) -> None:
     lua.execute("setupBattle('AGGRESSIVE', 'DEFENSIVE')")
     # A bay between the tank and its destination.
     lua.execute("seaFn = function(x, z) return x > -2000 and x < -1000 and z < 500 end")
     lua.execute("FLD.routeTo('blue-tank', 0, 0, 12)")
     task = lua.eval("lastTask('blue-tank')")
-    assert task.params.route.points[2].action == "On Road"
+    points = task.params.route.points
+    # A waypoint beside the bay, never a forced road route.
+    assert len(points) == 3
+    assert all(points[i].action == "Off Road" for i in (1, 2, 3))
+    assert points[2].y > 500
     assert lua.eval("lastDestination('blue-tank')") == (0, 0)
 
 
