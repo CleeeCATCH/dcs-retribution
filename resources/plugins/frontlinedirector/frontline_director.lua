@@ -1174,22 +1174,32 @@ function FLD.enemyFallingBack(front, sideName)
     return any
 end
 
--- The next exploitation target pushing on from a point: the next high
--- ground toward the enemy, or the enemy base once it is close. An enemy
--- falling back is pursued all the way to its base in one push.
+-- The next exploitation target pushing on from a point: the nearest objective
+-- of the front the side does not hold yet, then the enemy base. An enemy
+-- falling back is pursued all the way to its base in one push. Only without a
+-- known base does a force bound on to the next high ground.
 function FLD.exploitationTarget(front, sideName, fromX, fromZ)
     local side = front.sides[sideName]
-    if side.enemyBaseX and (FLD.enemyFallingBack(front, sideName)
-        or distance(fromX, fromZ, side.enemyBaseX, side.enemyBaseZ) <= FLD.config.exploitBaseDistance) then
+    if side.enemyBaseX then
+        if not FLD.enemyFallingBack(front, sideName) then
+            local best, bestDist = nil, math.huge
+            for _, sector in ipairs(front.sectors) do
+                local d = distance(fromX, fromZ, sector.objX, sector.objZ)
+                -- Objectives behind the force are not worth going back for.
+                local toBase = distance(sector.objX, sector.objZ, side.enemyBaseX, side.enemyBaseZ)
+                local fromBase = distance(fromX, fromZ, side.enemyBaseX, side.enemyBaseZ)
+                if sector.holder ~= sideName and d > FLD.config.exploitArrivalDistance
+                    and toBase < fromBase and d < bestDist then
+                    best, bestDist = sector, d
+                end
+            end
+            if best then
+                return best.objX, best.objZ, best.label
+            end
+        end
         return side.enemyBaseX, side.enemyBaseZ, "the enemy base"
     end
-    -- Bound toward the enemy base itself, not along the side's fixed forward
-    -- heading, which is square to the front line and drifts off the axis.
-    local heading = side.heading
-    if side.enemyBaseX then
-        heading = math.deg(math.atan2(side.enemyBaseZ - fromZ, side.enemyBaseX - fromX))
-    end
-    local x, z = T.offset(fromX, fromZ, heading, FLD.config.exploitDistance)
+    local x, z = T.offset(fromX, fromZ, side.heading, FLD.config.exploitDistance)
     local keyX, keyZ, keyH = T.findKeyTerrain(x, z, FLD.config.keyTerrainRadius)
     return keyX, keyZ, string.format("Hill %d", math.floor(keyH + 0.5))
 end

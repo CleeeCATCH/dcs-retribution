@@ -249,6 +249,22 @@ function plan(blueStance, redStance, extraGroups)
     }
 end
 
+-- A second objective nobody holds yet, further toward the enemy base.
+function addSecondSector()
+    -- Defended by a red outpost off to the side, out of contact range.
+    spawn("red-outpost", 9000, 5000, 4)
+    table.insert(FLD.frontLines[1].groups, {
+        name = "red-outpost", side = "red", role = "TANK", sector = 2, reserve = false,
+        state = "HOLDING", breakPoint = 0.01, initialSize = 4, weaponHold = false, range = 0,
+        artyState = "READY", artyUntil = 0, missions = 0,
+    })
+    table.insert(FLD.frontLines[1].sectors, {
+        index = 2, x = 9000, z = 0, width = 6000, objX = 9000, objZ = 0, objH = 100,
+        prominence = 0, label = "OBJ BRAVO", contested = false,
+        initial = {blue = 0, red = 0}, current = {blue = 0, red = 0}, presence = {blue = 0, red = 0},
+    })
+end
+
 function setupBattle(blueStance, redStance)
     spawn("blue-tank", -3000, 0, 4)
     spawn("blue-reserve", -6000, 0, 4)
@@ -373,6 +389,7 @@ def test_undefended_sector_is_exploited(lua: Any) -> None:
 
 def test_exploitation_keeps_pushing_without_resistance(lua: Any) -> None:
     lua.execute("setupBattle('AGGRESSIVE', 'DEFENSIVE')")
+    lua.execute("addSecondSector()")
     lua.execute("moveTo('blue-tank', 1000, 0)")
     lua.execute("kill('red-tank', 4)")
     lua.execute("kill('red-reserve', 4)")
@@ -401,6 +418,7 @@ def test_exploitation_keeps_pushing_without_resistance(lua: Any) -> None:
 
 def test_exploiting_task_force_pushes_on_together_once_all_arrived(lua: Any) -> None:
     lua.execute("setupBattle('AGGRESSIVE', 'DEFENSIVE')")
+    lua.execute("addSecondSector()")
     lua.execute("moveTo('blue-tank', 1000, 0)")
     lua.execute("kill('red-tank', 4)")
     lua.execute("kill('red-reserve', 4)")
@@ -421,6 +439,7 @@ def test_exploiting_task_force_pushes_on_together_once_all_arrived(lua: Any) -> 
 
 def test_exploitation_stops_at_enemy_contact(lua: Any) -> None:
     lua.execute("setupBattle('AGGRESSIVE', 'DEFENSIVE')")
+    lua.execute("addSecondSector()")
     lua.execute("moveTo('blue-tank', 1000, 0)")
     lua.execute("kill('red-tank', 4)")
     lua.execute("FLD.tickFront(FLD.frontLines[1], 30)")
@@ -1248,13 +1267,28 @@ def test_broken_enemy_is_pursued_to_its_base(lua: Any) -> None:
     assert lua.eval("lastDestination('blue-tank')") == (30000, 0)
 
 
+def test_force_with_no_objectives_left_goes_straight_for_the_base(lua: Any) -> None:
+    lua.execute("setupBattle('AGGRESSIVE', 'DEFENSIVE')")
+    lua.execute("moveTo('blue-tank', 1000, 0)")
+    lua.execute("kill('red-tank', 4)")
+    lua.execute("kill('red-reserve', 4)")
+    lua.execute("FLD.tickFront(FLD.frontLines[1], 30)")
+    lua.execute("FLD.tickFront(FLD.frontLines[1], 60)")
+    # No hill hopping into empty ground: the only objective is held, so the
+    # push goes to the enemy base in one move.
+    x, _ = lua.eval("lastDestination('blue-tank')")
+    assert x == pytest.approx(30000, abs=700)
+    assert lua.eval("said('toward the enemy base')")
+
+
 def test_enemy_still_fighting_is_not_pursued(lua: Any) -> None:
     lua.execute("setupBattle('AGGRESSIVE', 'DEFENSIVE')")
+    lua.execute("addSecondSector()")
     lua.execute("moveTo('blue-tank', 1000, 0)")
     lua.execute("kill('red-tank', 4)")
     lua.execute("FLD.tickFront(FLD.frontLines[1], 30)")
     lua.execute("FLD.tickFront(FLD.frontLines[1], 60)")
-    # The red reserve still stands: one bound to the next hill.
+    # The red reserve still stands: one bound to the next objective.
     x, _ = lua.eval("lastDestination('blue-tank')")
     assert 3000 < x < 10000
 
