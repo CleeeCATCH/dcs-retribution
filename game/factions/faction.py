@@ -825,6 +825,11 @@ class Faction:
             self.remove_preset("HQ-22")
             self.remove_preset("DF-21D LBASM")
             self.remove_preset("YJ-12B LBASM")
+        # Iran Military Assets Pack
+        if not mod_settings.iranmilitaryassetspack:
+            self.remove_vehicle("CH_Shahed136")
+            self.remove_ship("IranFAC_MG")
+            self.remove_ship("IranFAC_MG_AShM")
         # Russian Military Assets Pack
         if not mod_settings.russianmilitaryassetspack:
             self.remove_vehicle("CH_2S35")
@@ -974,9 +979,7 @@ class Faction:
             self.remove_aircraft("CH_Su-24MU")
             self.remove_aircraft("CH_MiG-29MU2")
             self.remove_aircraft("CH_Su-27P1M")
-            self.remove_vehicle("CHAP_T84OplotM")
             self.remove_vehicle("CH_BTR-4")
-            self.remove_vehicle("CHAP_T64BV")
             self.remove_vehicle("CH_Kozak5")
             self.remove_vehicle("CH_KrAZSpartan")
             self.remove_vehicle("CH_BRDM2L1")

@@ -10,6 +10,7 @@
 * **[Options]** New Campaign Management options "Maximum auto-planned packages per turn" (separate values for the player and the enemy) cap how many packages the auto-planner creates each turn, in any campaign. BARCAP, AEW&C and tanker packages don't count toward the limit. 0 (the default) keeps the current unlimited behaviour; missions are kept in the planner's usual priority order.
 * **[Options]** New Mission Generator option "All flights never use ECM" sets the DCS "ECM using: Never use" group option on every generated flight of both coalitions and suppresses the per-waypoint ECM tasks that would override it.
 * **[Modding]** Replaced Bandit's cloud presets with the ATMOS X mod's presets (v1.2, presets 35-88). The campaign option is now "Use ATMOS X clouds"; existing saves keep whichever way the old toggle was set. Modded presets that carry precipitation are now only rolled for rainy weather, and modded presets are registered when a campaign is created or loaded rather than only after the settings window has been opened.
+* **[Modding]** Added support for the CurrentHill Iran Military Assets pack: the Shahed-136 launcher, two IRGCN fast-attack craft, and a new `[CH] Iran 2020` faction, behind a New Game mods checkbox. (#886)
 * **[Kneeboard]** Use a light-grey daytime kneeboard background instead of near-white, to avoid glare under HDR / Auto-HDR while staying readable in daylight.
 * **[UX]** Hovering a friendly flight's route line on the map highlights it in yellow, and clicking it selects that flight's package (and the flight) in the ATO sidebar.
 * **[UX]** Press Delete with a package selected in the Packages list to cancel it, making it quick to clear several packages in a row.
@@ -26,7 +27,7 @@
 * **[UX]** Show an "End of Mission Detected, processing Mission Data" busy dialog while turn results are processed, so the wait is not mistaken for a missed detection
 * **[Map]** Hovering a SAM threat or detection ring highlights its emitter — and hovering an emitter highlights its ring — making it easy to tell which site a ring belongs to. Can be disabled from the map's layer control.
 * **[Mission Generator]** New campaign setting "Default laser code for Player flights" controls whether newly-created player flights are assigned a unique allocated TGP/weapon laser code (the new default, matching existing behavior) or stay on 1688. When a code is allocated it is applied to both the TGP/kneeboard code and the weapon code by default, so LGBs home on the player's own code without extra clicks; both remain independently overridable in the payload tab.
-* **[Engine]** Support for DCS 2.9.28.26283 including F-100D, F-14A (Export), and F-14BU.
+* **[Engine]** Support for DCS 2.9.32.30490 including F-100D, F-14A (Export), and F-14BU.
 * **[Options]** Add new option to fast forward until player is at the IP.
 * **[Modding]** Update to CJS Super Hornet Mod to v2.4.5.260501.RC1
 * **[Modding]** Update Community A4EC Mod to 2.3.0 (May 2025)
@@ -46,6 +47,16 @@
 * **[New Game Wizard]** Adding a unit to a faction no longer re-checks every unit you had unchecked. Adding an aircraft, ground unit or preset group rebuilds the faction's checkbox list, which reset the whole list to checked and silently undid the customization.
 * **[New Game Wizard]** Picking a start date by hand on the Theater Configuration calendar works again. The calendar was disabled while "Use preset" was checked, but the stylesheet draws a disabled calendar exactly like an enabled one, so clicking a day silently did nothing. The calendar is now always live and clicking a day leaves preset mode.
 * **[UX]** "Clean" (pylon fitted but empty, as opposed to "None") is now offered on every pylon in the payload editor. It was previously added to a pylon's dropdown only when the loadout already on display happened to use it there, so whether it could be selected depended on which preset the flight started with — the F-16C centerline could be set clean from a BARCAP/TARCAP/Escort loadout but not from a CAS/Strike/SEAD one.
+* **[Modding]** Update CurrentHill Ukraine Military Assets pack to v2.0.0: the BTR-4, Su-24MU and MiG-29MU2 use the mod's new unit IDs, and the T-64BV and T-84 Oplot-M now use the native DCS versions (old saves migrate automatically). The AASM-250 is dropped because the mod does not load it.
+* **[Campaign]** New campaign: Syria - Anatolian Reach, by RetLab, with the blue faction trimmed from Starfire's USA-Israel 2000
+* **[Campaign]** New campaign: Germany - Fulda Gap 1985 (Cold War Germany map), by RetLab, built on Starfire's Crossing the Rubicon, SAM sites from Carsten's Cold War Germany Framework
+* **[Campaign]** New campaign: Afghanistan - Red Bear 1985, by RetLab, with scenery targets from Starfire's Graveyard of Empires and Clash of the Titans
+* **[Campaign]** New campaign: Germany - Northern Shield 1988 (Cold War Germany map), by RetLab, built on Starfire's Crossing the Rubicon, SAM sites from Carsten's Cold War Germany Framework
+
+* **[Modding]** The CurrentHill ZTQ-15 and PGL-625 had copied the names of the ZTZ-99A2 and the LD-3000 C-RAM, so a faction listing either could field the wrong vehicle. Both now use their own names.
+* **[UX]** Editing a faction from the Air Wing dialog now takes effect in the running campaign; only preset-group changes did before.
+* **[UX]** The faction editor's tick boxes did nothing outside the New Game wizard; entries have a remove button there instead, which refuses a unit the campaign still has deployed.
+* **[UX]** The faction editor sorts its lists by the name shown rather than the internal DCS id.
 * **[Mission Generation]** Fix mission generation dying on "Duplicate convoy unit": convoy and cargo-ship names no longer reset each turn onto a convoy still in transit.
 * **[Mission Generator]** Dynamically allocated TACAN channels no longer collide with map beacons: DME/VOR-DME beacons (which share TACAN's channelization) are now blacklisted alongside TACAN/VORTAC, and beacons whose DCS data omits a channel (e.g. Syria's KALDE "KAD" VOR-DME) have their channel/band derived from the beacon's VHF frequency per the ICAO VOR/TACAN channelling plan instead of being silently skipped. The "Assign TACAN" dialog now warns in real time when the selected channel/band is already in use by a map beacon or another carrier/airfield/flight. (#36)
 * **[Map]** Right-clicking a front line under a blue flight-plan route now opens the new-package dialog instead of the browser context menu (the route's invisible hover overlay swallowed the click).

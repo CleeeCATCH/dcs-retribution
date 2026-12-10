@@ -448,6 +448,6 @@ local unitPayloads = {
 	},
 	["tasks"] = {
 	},
-	["unitType"] = "MiG-29MU2",
+	["unitType"] = "CH_MiG-29MU2",
 }
 return unitPayloads

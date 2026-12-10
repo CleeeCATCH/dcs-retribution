@@ -18,11 +18,6 @@ from pydcs_extensions.weapon_injector import inject_weapons
 
 # Weapons
 class WeaponsUKR:
-    CH_AASM_250_PGM = {
-        "clsid": "{CH_AASM250}",
-        "name": "[CH] AASM 250 PGM",
-        "weight": 340,
-    }
     CH_Storm_Shadow_ALCM = {
         "clsid": "{SU24MU_STORMSHADOW}",
         "name": "[CH] Storm Shadow ALCM",
@@ -60,32 +55,12 @@ inject_weapons(WeaponsUKR)
 
 # Armor
 @vehiclemod
-class CHAP_T84OplotM(unittype.VehicleType):
-    id = "CHAP_T84OplotM"
-    name = "MBT T-84 Oplot-M [CH]"
-    detection_range = 8000
-    threat_range = 5000
-    air_weapon_dist = 5000
-    eplrs = True
-
-
-@vehiclemod
 class CH_BTR_4(unittype.VehicleType):
     id = "CH_BTR-4"
     name = "[CH] BTR-4 IFV"
     detection_range = 0
     threat_range = 5000
     air_weapon_dist = 5000
-    eplrs = True
-
-
-@vehiclemod
-class CHAP_T64BV(unittype.VehicleType):
-    id = "CHAP_T64BV"
-    name = "MBT T-64BV Type 2017 [CH]"
-    detection_range = 5000
-    threat_range = 4000
-    air_weapon_dist = 4000
     eplrs = True
 
 
@@ -200,8 +175,6 @@ class CH_Su_24MU(PlaneType):
             Weapons.Kh_25ML__AS_10_Karen____300kg__ASM__Semi_Act_Laser_,
         )
 
-    # ERRR {CH_AASM250}
-
     class Pylon2:
         MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD = (
             2,
@@ -246,8 +219,6 @@ class CH_Su_24MU(PlaneType):
         CH_Storm_Shadow_ALCM = (2, Weapons.CH_Storm_Shadow_ALCM)
         CH_Taurus_KEPD_350_ALCM = (2, Weapons.CH_Taurus_KEPD_350_ALCM)
 
-    # ERRR {CH_AASM250}
-
     class Pylon3:
         MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD = (
             3,
@@ -269,8 +240,6 @@ class CH_Su_24MU(PlaneType):
             Weapons.APU_68___S_24B___240mm_UnGd_Rkt__235kg__HE_Frag___Low_Smk_,
         )
 
-    # ERRR {CH_AASM250}
-
     class Pylon4:
         MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD = (
             4,
@@ -281,8 +250,6 @@ class CH_Su_24MU(PlaneType):
             4,
             Weapons.KAB_1500L___1500kg_Laser_Guided_Bomb,
         )
-
-    # ERRR {CH_AASM250}
 
     class Pylon5:
         Fuel_tank_2000L = (5, Weapons.Fuel_tank_2000L)
@@ -309,8 +276,6 @@ class CH_Su_24MU(PlaneType):
             6,
             Weapons.APU_68___S_24B___240mm_UnGd_Rkt__235kg__HE_Frag___Low_Smk_,
         )
-
-    # ERRR {CH_AASM250}
 
     class Pylon7:
         MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD = (
@@ -356,8 +321,6 @@ class CH_Su_24MU(PlaneType):
         CH_Storm_Shadow_ALCM = (7, Weapons.CH_Storm_Shadow_ALCM)
         CH_Taurus_KEPD_350_ALCM = (7, Weapons.CH_Taurus_KEPD_350_ALCM)
 
-    # ERRR {CH_AASM250}
-
     class Pylon8:
         R_60M__AA_8_Aphid_B____IR_AAM = (8, Weapons.R_60M__AA_8_Aphid_B____IR_AAM)
         R_73__AA_11_Archer____Infra_Red = (8, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -390,8 +353,6 @@ class CH_Su_24MU(PlaneType):
             8,
             Weapons.Kh_25ML__AS_10_Karen____300kg__ASM__Semi_Act_Laser_,
         )
-
-    # ERRR {CH_AASM250}
 
     pylons: Set[int] = {1, 2, 3, 4, 5, 6, 7, 8}
 
@@ -522,9 +483,7 @@ class CH_MiG_29MU2(PlaneType):
             2,
             Weapons.LAU_10___4_x_UnGd_Rkts__127_mm_Zuni_Mk__24_Mod__1_HE,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon3:
         Fuel_tank_1150L_MiG_29 = (3, Weapons.Fuel_tank_1150L_MiG_29)
@@ -599,9 +558,7 @@ class CH_MiG_29MU2(PlaneType):
             3,
             Weapons.ADM_160B_MALD_x_3___Miniature_Air_Launched_Decoy,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon4:
         Fuel_tank_1400L = (4, Weapons.Fuel_tank_1400L)
@@ -679,9 +636,7 @@ class CH_MiG_29MU2(PlaneType):
             5,
             Weapons.ADM_160B_MALD_x_3___Miniature_Air_Launched_Decoy,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon6:
         R_73__AA_11_Archer____Infra_Red = (6, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -755,9 +710,7 @@ class CH_MiG_29MU2(PlaneType):
             6,
             Weapons.LAU_10___4_x_UnGd_Rkts__127_mm_Zuni_Mk__24_Mod__1_HE,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon7:
         R_73__AA_11_Archer____Infra_Red = (7, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -895,9 +848,7 @@ class CH_Su_27P1M(PlaneType):
             3,
             Weapons.JDAM_ER___450_kg_GPS_Guided_Mk_83_GP_bomb,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon4:
         R_27ER__AA_10_Alamo_C____Semi_Act_Extended_Range = (
@@ -930,9 +881,7 @@ class CH_Su_27P1M(PlaneType):
             4,
             Weapons.JDAM_ER___450_kg_GPS_Guided_Mk_83_GP_bomb,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon5:
         R_27ER__AA_10_Alamo_C____Semi_Act_Extended_Range = (
@@ -961,9 +910,7 @@ class CH_Su_27P1M(PlaneType):
             5,
             Weapons.JDAM_ER___450_kg_GPS_Guided_Mk_83_GP_bomb,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon6:
         R_27ER__AA_10_Alamo_C____Semi_Act_Extended_Range = (
@@ -992,9 +939,7 @@ class CH_Su_27P1M(PlaneType):
             6,
             Weapons.JDAM_ER___450_kg_GPS_Guided_Mk_83_GP_bomb,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon7:
         R_27ER__AA_10_Alamo_C____Semi_Act_Extended_Range = (
@@ -1027,9 +972,7 @@ class CH_Su_27P1M(PlaneType):
             7,
             Weapons.JDAM_ER___450_kg_GPS_Guided_Mk_83_GP_bomb,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon8:
         R_73__AA_11_Archer____Infra_Red = (8, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -1096,9 +1039,7 @@ class CH_Su_27P1M(PlaneType):
             8,
             Weapons.JDAM_ER___450_kg_GPS_Guided_Mk_83_GP_bomb,
         )
-
-    # ERRR <CLEAN>
-    # ERRR {CH_AASM250}
+        # ERRR <CLEAN>
 
     class Pylon9:
         R_73__AA_11_Archer____Infra_Red = (9, Weapons.R_73__AA_11_Archer____Infra_Red)
