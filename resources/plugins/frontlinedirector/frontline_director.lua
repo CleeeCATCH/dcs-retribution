@@ -880,6 +880,25 @@ function FLD.setup(front)
                 FLD.setFireAtWill(group.name, false)
                 group.weaponHold = true
                 group.state = "HOLDING"
+            elseif OFFENSIVE_STANCES[side.stance] then
+                -- Attackers advance on their sector's objective right away
+                -- instead of waiting where they spawned; support weapons
+                -- follow to a firing position short of it.
+                local key = group.side .. (group.sector or 0)
+                if ASSAULT_ROLES[group.role] then
+                    local ox, oz = T.offset(sector.objX, sector.objZ, side.heading + 90, lateralSlot(slots, key))
+                    if FLD.routeTo(group.name, ox, oz, SPEED_ASSAULT) then
+                        FLD.setFireAtWill(group.name, true)
+                        group.state = "ATTACKING"
+                    end
+                else
+                    local bx, bz = T.offset(sector.objX, sector.objZ, side.heading + 180, FLD.config.supportStandoff)
+                    local ax, az = T.offset(bx, bz, side.heading + 90, lateralSlot(slots, key))
+                    local px, pz = T.findPosition(ax, az, side.heading, "overwatch")
+                    if FLD.routeTo(group.name, px, pz, SPEED_ASSAULT) then
+                        group.state = "ATTACKING"
+                    end
+                end
             end
         end
     end
@@ -1318,6 +1337,10 @@ function FLD.taskForceWork(front, sideName, key, members)
         local state, targetName = "ATTACKING", nil
         if target then
             targetName = "the enemy near " .. FLD.grid(tx, tz)
+        elseif sector and sector.holder ~= sideName then
+            -- Take the sector's objective on the front line before pushing
+            -- on past it.
+            tx, tz, targetName = sector.objX, sector.objZ, sector.label
         else
             state = "EXPLOITING"
             tx, tz, targetName = FLD.exploitationTarget(front, sideName, cx, cz)
