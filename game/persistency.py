@@ -272,6 +272,9 @@ class MigrationUnpickler(pickle.Unpickler):
     
     def _handle_misc(self, module: str, name: str) -> Any:
         """Handle migrations for mods"""
+        if module == "pydcs_extensions.su35s.su35s" and name == "Su_35S_AG":
+            return pydcs_extensions.Su_35S
+
         if module == "pydcs_extensions.f4b.f4b":
             return pydcs_extensions.f4
 

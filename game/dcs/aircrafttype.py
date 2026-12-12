@@ -188,6 +188,9 @@ class FuelConsumption:
         )
 
 
+LEGACY_SU_35S_AG = "Su-35S Flanker-M (A-G)"
+
+
 # TODO: Split into PlaneType and HelicopterType?
 @dataclass(frozen=True)
 class AircraftType(UnitType[Type[FlyingType]]):
@@ -269,6 +272,10 @@ class AircraftType(UnitType[Type[FlyingType]]):
         # Update any existing models with new data on load.
         updated = AircraftType.named(state["variant_id"])
         self.__dict__.update(updated.__dict__)
+        if state["variant_id"] == LEGACY_SU_35S_AG:
+            # Keep the old air wing dictionary key distinct during unpickling.
+            # The game merges the two squadron lists after both have been restored.
+            self.__dict__["variant_id"] = state["variant_id"]
 
     def __post_init__(self) -> None:
         enrich = {}
@@ -465,6 +472,7 @@ class AircraftType(UnitType[Type[FlyingType]]):
             "F-15E Strike Eagle (AI)": "F-15E Strike Eagle",
             "[CH] Tu-95MSM": "Tu-95MS Bear-H",
             "[CH] Mi-28N AH": "Mi-28N Havoc",
+            LEGACY_SU_35S_AG: "Su-35S Flanker-M",
         }
 
     @classmethod

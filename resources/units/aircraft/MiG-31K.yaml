@@ -1,0 +1,13 @@
+description: The MiG-31K is the strike variant of the MiG-31. The DCS mod provides player and AI Kinzhal loadouts.
+introduced: 2017
+manufacturer: Mikoyan
+origin: Russia
+price: 24
+role: Strike
+max_range: 800
+variants:
+  MiG-31K Foxhound: {}
+kneeboard_units: metric
+tasks:
+  OCA/Runway: 150
+  Strike: 150

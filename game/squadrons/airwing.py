@@ -5,7 +5,7 @@ from collections import defaultdict
 from typing import Iterator, Optional, Sequence, TYPE_CHECKING, Any
 
 from game.ato.closestairfields import ObjectiveDistanceCache
-from game.dcs.aircrafttype import AircraftType
+from game.dcs.aircrafttype import AircraftType, LEGACY_SU_35S_AG
 from .squadrondefloader import SquadronDefLoader
 from ..campaignloader.squadrondefgenerator import SquadronDefGenerator
 from ..factions.faction import Faction
@@ -38,6 +38,40 @@ class AirWing:
                 state["player"] = Player.RED
 
         self.__dict__.update(state)
+
+    def migrate_su35_squadrons(self, faction: Faction) -> None:
+        overrides = getattr(faction, "liveries_overrides", {})
+        legacy = next(
+            (
+                aircraft
+                for aircraft in itertools.chain(
+                    self.squadrons, self.squadron_defs, faction.aircraft, overrides
+                )
+                if aircraft.variant_id == LEGACY_SU_35S_AG
+            ),
+            None,
+        )
+        if legacy is None:
+            return
+
+        replacement = AircraftType.named(LEGACY_SU_35S_AG)
+        for squadron in self.squadrons.pop(legacy, []):
+            squadron.aircraft = replacement
+            self.add_squadron(squadron)
+
+        definitions = self.squadron_defs.pop(legacy, [])
+        if definitions:
+            for definition in definitions:
+                definition.aircraft = replacement
+            self.squadron_defs.setdefault(replacement, []).extend(definitions)
+
+        if legacy in faction.aircraft:
+            faction.aircraft.remove(legacy)
+            faction.aircraft.add(replacement)
+
+        if legacy in overrides:
+            liveries = overrides.get(replacement, []) + overrides.pop(legacy)
+            overrides[replacement] = list(dict.fromkeys(liveries))
 
     def unclaim_squadron_def(self, squadron: Squadron) -> None:
         if squadron.aircraft in self.squadron_defs:

@@ -62,7 +62,7 @@ class WeaponsSu30:
     Kh_31P__AS_17_Krypton____600kg = {
         "clsid": "{SU30_KH31P}",
         "name": "Kh-31P (AS-17 Krypton) - 600kg",
-        "weight": 600,
+        "weight": 786,
     }
     Kh_36__AS_23____600kg_Grom_E1 = {
         "clsid": "{SU30_KH36}",
@@ -213,7 +213,7 @@ class WeaponsSu30:
     R_27ER1__AA_10_Alamo_C____Semi_Act_Extended_Range = {
         "clsid": "{SU30_R27ER}",
         "name": "R-27ER1 (AA-10 Alamo C) - Semi-Act Extended Range",
-        "weight": 350,
+        "weight": 354,
     }
 
     R_27ET1__AA_10_Alamo_D____IR_Extended_Range = {
@@ -249,7 +249,7 @@ class WeaponsSu30:
     R_73L__AA_11_Archer_L____Infra_Red = {
         "clsid": "{Su30-R-73L-AA}",
         "name": "R-73L (AA-11 Archer L) - Infra Red",
-        "weight": 106,
+        "weight": 105,
     }
 
     R_74M2__AA_11_Archer_M2____Infra_Red = {

@@ -35,6 +35,11 @@ def weapons_migrator(name: str) -> str:
 
 def clsid_migrator(clsid: str) -> str:
     migration_map = {
+        "{R-37M_mig31bm}": "{SU30-R37M-AA}",
+        "{R-37_mig31bm}": "{SU30-R37M-AA}",
+        "{R-33S_mig31bm}": "{F1243568-8EF0-49D4-9CB5-4DA90D92BC1D}",
+        "{R-33_mig31bm}": "{F1243568-8EF0-49D4-9CB5-4DA90D92BC1D}",
+        "{Kh-31_mig31bm}": "{SU30_KH31P}",
         "{SUPERHORNET_PYLON_03_IB_FT_1X_FPU-8A}": "{SUPERHORNET_PYLON_03_IB_FT_1X_FPU-12A}",
         "{SUPERHORNET_PYLON_04_IB_FT_1X_FPU-8A}": "{SUPERHORNET_PYLON_04_IB_FT_1X_FPU-12A}",
         "{SUPERHORNET_PYLON_08_IB_FT_1X_FPU-8A}": "{SUPERHORNET_PYLON_08_IB_FT_1X_FPU-12A}",

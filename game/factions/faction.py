@@ -522,7 +522,6 @@ class Faction:
             self.remove_aircraft("Su-30SM")
         if not mod_settings.su35s_flanker_m:
             self.remove_aircraft("Su-35S")
-            self.remove_aircraft("Su-35S_AG")
         if not mod_settings.su57_felon:
             self.remove_aircraft("Su-57")
         if not mod_settings.ov10a_bronco:
@@ -975,9 +974,10 @@ class Faction:
         # CLP E7a Wedgetail Mod
         if not mod_settings.e7a_wedgetail:
             self.remove_aircraft("CLP_E7a")
-        # MiG-31BM
+        # MiG-31BM & MiG-31K
         if not mod_settings.mig31bm_foxhound:
             self.remove_aircraft("MiG-31BM")
+            self.remove_aircraft("MiG-31K")
         # Mlitary Aircraft Mod 1.7.1
         if not mod_settings.mam:
             self.remove_aircraft("A400M_Atlas")
