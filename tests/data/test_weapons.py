@@ -4,6 +4,7 @@ from datetime import date
 from enum import Enum
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Optional, cast
 
 import pytest
 from dcs.planes import F_16C_50
@@ -27,19 +28,22 @@ def _bare_weapon(clsid: str) -> Weapon:
 def test_load_game_with_legacy_weapon_type(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    legacy_weapon_type = Enum(
-        "WeaponType", {"AAM_IR": "AAM_IR", "TGP": "TGP"}, module=weapons.__name__
+    LegacyWeaponType = Enum(
+        "LegacyWeaponType", {"AAM_IR": "AAM_IR", "TGP": "TGP"}, module=weapons.__name__
     )
+    LegacyWeaponType.__qualname__ = "WeaponType"
     with monkeypatch.context() as legacy:
-        legacy.setattr(weapons, "WeaponType", legacy_weapon_type)
-        missile = WeaponGroup("AIM-9X", legacy_weapon_type.AAM_IR, None, None)
-        known_type = legacy_weapon_type.TGP
+        legacy.setattr(weapons, "WeaponType", LegacyWeaponType)
+        missile = WeaponGroup(
+            "AIM-9X", cast(WeaponType, LegacyWeaponType.AAM_IR), None, None
+        )
+        known_type = LegacyWeaponType.TGP
         path = tmp_path / "legacy.retribution"
         path.write_bytes(
             pickle.dumps(SimpleNamespace(missile=missile, known_type=known_type))
         )
 
-    save = persistency.load_game(str(path))
+    save = cast(Optional[SimpleNamespace], persistency.load_game(str(path)))
 
     assert save is not None
     assert save.missile.type is WeaponType.UNKNOWN

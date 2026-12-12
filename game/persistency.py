@@ -42,6 +42,7 @@ class MigrationUnpickler(pickle.Unpickler):
             self._handle_weather_classes,
             self._handle_ch_russian_assets,
             self._handle_ch_usa_assets,
+            self._handle_ch_ukraine_assets,
             self._handle_su30,
             self._handle_misc,
         ]
@@ -253,6 +254,29 @@ class MigrationUnpickler(pickle.Unpickler):
             return getattr(usamilitaryassetspack, "CH_B_21", None)
         return None
 
+    def _handle_ch_ukraine_assets(self, module: str, name: str) -> Any:
+        """Ukraine pack 2.0.0: the mod renamed the BTR-4, Su-24MU and MiG-29MU2 with
+        its CH_ prefix, and ED shipped the T-64BV and T-84 Oplot-M as native CHAP units."""
+        if module != "pydcs_extensions.ukrainemilitaryassetspack.ukrainemilitaryassetspack":
+            return None
+        from dcs.vehicles import Armor
+
+        native = {
+            "CH_T64BV": Armor.CHAP_T64BV,
+            "CHAP_T64BV": Armor.CHAP_T64BV,
+            "T84_OplotM": Armor.CHAP_T84OplotM,
+            "CHAP_T84OplotM": Armor.CHAP_T84OplotM,
+        }
+        if name in native:
+            return native[name]
+        if name in ("BTR_4", "Su_24MU", "MiG_29MU2"):
+            from pydcs_extensions.ukrainemilitaryassetspack import (
+                ukrainemilitaryassetspack,
+            )
+
+            return getattr(ukrainemilitaryassetspack, "CH_" + name, None)
+        return None
+
     def _handle_su30(self, module: str, name: str) -> Any:
         """Handle migrations for Su-30 aircraft variants"""
         if name == "Su_30MKA_AG":
@@ -272,6 +296,13 @@ class MigrationUnpickler(pickle.Unpickler):
     
     def _handle_misc(self, module: str, name: str) -> Any:
         """Handle migrations for mods and other saved types."""
+        if (
+            module == "pydcs_extensions.vietnamwarvessels.vietnamwarvessels"
+            and name == "USS_The_Sullivans"
+        ):
+            from pydcs_extensions.vietnamwarvessels import USS_Radford
+            return USS_Radford
+
         if module == "game.data.weapons" and name == "WeaponType":
             from game.data.weapons import WeaponType
             return WeaponType.from_saved_value
