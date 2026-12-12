@@ -44,6 +44,7 @@ class MigrationUnpickler(pickle.Unpickler):
             self._handle_ch_usa_assets,
             self._handle_ch_ukraine_assets,
             self._handle_su30,
+            self._handle_su35,
             self._handle_misc,
         ]
 
@@ -292,6 +293,15 @@ class MigrationUnpickler(pickle.Unpickler):
 
         return None
     
+    def _handle_su35(self, module: str, name: str) -> Any:
+        """Handle migrations for the Su-35S, whose A-G variant was merged into it"""
+        if name == "Su_35S_AG":
+            from pydcs_extensions.su35s import Su_35S
+
+            return Su_35S
+
+        return None
+
     def _handle_misc(self, module: str, name: str) -> Any:
         """Handle migrations for mods"""
         if module == "pydcs_extensions.f4b.f4b":
