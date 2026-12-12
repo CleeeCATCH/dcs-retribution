@@ -218,6 +218,14 @@ class WeaponType(Enum):
     OFFENSIVE_JAMMER = "OFFENSIVE_JAMMER"
     UNKNOWN = "unknown"
 
+    @classmethod
+    def from_saved_value(cls, value: str) -> WeaponType:
+        try:
+            return cls(value)
+        except ValueError:
+            # WeaponGroup refreshes its type from the current data after unpickling.
+            return cls.UNKNOWN
+
 
 @dataclass(frozen=True)
 class WeaponGroup:

@@ -1,12 +1,16 @@
-import pytest
+import pickle
 import re
-from types import SimpleNamespace
 from datetime import date
+from enum import Enum
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
 from dcs.planes import F_16C_50
 
+from game import persistency
 from game.ato.loadouts import Loadout
+from game.data import weapons
 from game.data.weapons import Weapon, WeaponGroup, WeaponType
 
 
@@ -18,6 +22,29 @@ def _bare_weapon(clsid: str) -> Weapon:
         fallback_name=None,
     )
     return Weapon(clsid=clsid, weapon_group=group)
+
+
+def test_load_game_with_legacy_weapon_type(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    legacy_weapon_type = Enum(
+        "WeaponType", {"AAM_IR": "AAM_IR", "TGP": "TGP"}, module=weapons.__name__
+    )
+    with monkeypatch.context() as legacy:
+        legacy.setattr(weapons, "WeaponType", legacy_weapon_type)
+        missile = WeaponGroup("AIM-9X", legacy_weapon_type.AAM_IR, None, None)
+        known_type = legacy_weapon_type.TGP
+        path = tmp_path / "legacy.retribution"
+        path.write_bytes(
+            pickle.dumps(SimpleNamespace(missile=missile, known_type=known_type))
+        )
+
+    save = persistency.load_game(str(path))
+
+    assert save is not None
+    assert save.missile.type is WeaponType.UNKNOWN
+    assert save.missile.introduction_year == 2003
+    assert save.known_type is WeaponType.TGP
 
 
 @pytest.mark.parametrize(

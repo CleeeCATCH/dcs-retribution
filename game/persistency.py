@@ -271,7 +271,11 @@ class MigrationUnpickler(pickle.Unpickler):
         return None
     
     def _handle_misc(self, module: str, name: str) -> Any:
-        """Handle migrations for mods"""
+        """Handle migrations for mods and other saved types."""
+        if module == "game.data.weapons" and name == "WeaponType":
+            from game.data.weapons import WeaponType
+            return WeaponType.from_saved_value
+
         if module == "pydcs_extensions.su35s.su35s" and name == "Su_35S_AG":
             return pydcs_extensions.Su_35S
 
