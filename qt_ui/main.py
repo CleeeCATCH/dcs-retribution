@@ -348,6 +348,7 @@ def create_game(
             su30_flanker_h=False,
             su35s_flanker_m=False,
             su57_felon=False,
+            cca_assets=False,
             coldwarassets=False,
             frenchpack=False,
             high_digit_sams=False,

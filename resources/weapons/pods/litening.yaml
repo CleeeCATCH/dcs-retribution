@@ -18,4 +18,5 @@ clsids:
   - "{JAS39_FLIR}"
   - "{JAS39_Litening}"
   - "{LITENING_POD}"
+  - "{SU30_LITENING_POD}"
   - "{SUPERHORNET_PYLON_06_CN_TP_AAQ28}"

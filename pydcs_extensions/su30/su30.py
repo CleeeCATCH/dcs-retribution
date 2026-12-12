@@ -28,6 +28,16 @@ class WeaponsSu30:
     CMII__TV_Guided = {"clsid": "{SU30_CM2}", "name": "CMII, TV Guided", "weight": 1240}
 
     DAMOCLES___Targeting_Pod = {
+        "clsid": "{SU30_DAMOCLES}",
+        "name": "DAMOCLES - Targeting Pod",
+        "weight": 208,
+    }
+
+    # The Su-30 mod used to be the only thing that registered {DAMOCLES}, and its
+    # 2.8.07b pylon tables and the Codename Community Assets pack use
+    # {SU30_DAMOCLES} instead. This entry keeps the older CLSID known, because the
+    # customized Rafale payloads still carry it.
+    DAMOCLES___Targeting_Pod___Legacy_CLSID = {
         "clsid": "{DAMOCLES}",
         "name": "DAMOCLES - Targeting Pod",
         "weight": 208,
@@ -181,7 +191,7 @@ class WeaponsSu30:
     }
 
     LITENING___Targeting_Pod = {
-        "clsid": "{LITENING_POD}",
+        "clsid": "{SU30_LITENING_POD}",
         "name": "LITENING - Targeting Pod",
         "weight": 1.4789,
     }
