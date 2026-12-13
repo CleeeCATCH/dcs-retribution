@@ -1,7 +1,10 @@
 name: 2xAIM-200A Peregrine
+type: AAM_RADAR
 year: 2028
 fallback: 2xAIM-120C
 clsids:
   - "{AIM200-2XRACK}"   # 2 x AIM-200A Peregrine Active Radar AAM
   - "{AIM200_2XRACK_IRST_LEFT}"   # 2 x AIM-200A Peregrine + IRST POD
   - "{AIM200_2XRACK_IRST_RIGHT}"   # 2 x AIM-200A Peregrine + IRST POD
+  - "{AIM200-4XRACK}"   # BRU-61C - 4 x AIM-200A - Active Radar AAM (F-15EX)
+  - "{AIM200_X3_F-15EX}"   # 3 x AIM-200A - Active Radar AAM (F-15EX)

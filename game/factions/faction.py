@@ -36,6 +36,7 @@ from game.dcs.unittype import UnitType
 from game.modsupport import retribution_id
 from pydcs_extensions import inject_F15I, eject_F15I, eject_F4E, inject_F4E
 from pydcs_extensions.f16i_idf.f16i_idf import inject_F16I, eject_F16I
+from pydcs_extensions.f16v_pobit.f16v_pobit import inject_F16V, eject_F16V
 
 if TYPE_CHECKING:
     from game.theater.start_generator import ModSettings
@@ -472,6 +473,12 @@ class Faction:
             eject_F16I()
         else:
             inject_F16I()
+        # F-16V mod by Pobit. Must come after the F-16I, whose eject_F16I() resets
+        # the F-16C_50's pylon set and removes its stations 13 and 14.
+        if not mod_settings.f16v_pobit:
+            eject_F16V()
+        else:
+            inject_F16V()
         # F-4E expanded weapons mod
         if not mod_settings.f4e_expanded_weapons:
             eject_F4E()
@@ -481,6 +488,10 @@ class Faction:
             self.remove_aircraft("F-22A")
         if not mod_settings.f22_efm:
             self.remove_aircraft("F-22A_EFM")
+        if not mod_settings.f15ex:
+            self.remove_aircraft("F15EX")
+            self.remove_aircraft("F15EX_CFT")
+            self.remove_aircraft("F15IA")
         if not mod_settings.f84g_thunderjet:
             self.remove_aircraft("VSN_F84G")
         if not mod_settings.f100_supersabre:
@@ -515,12 +526,16 @@ class Faction:
         if not mod_settings.su15_flagon:
             self.remove_aircraft("Su_15")
             self.remove_aircraft("Su_15TM")
-        if not mod_settings.su30_flanker_h:
+        # The Su-30 and Su-35S Flanker mods take their custom stores from the
+        # Codename Community Assets pack: Su-30_EFM 2.8.07b dropped its own
+        # Weapons folder. Without CCA those aircraft would be planned with
+        # payloads DCS cannot load, so they are only used when it is selected too.
+        if not (mod_settings.su30_flanker_h and mod_settings.cca_assets):
             self.remove_aircraft("Su-30MKA")
             self.remove_aircraft("Su-30MKI")
             self.remove_aircraft("Su-30MKM")
             self.remove_aircraft("Su-30SM")
-        if not mod_settings.su35s_flanker_m:
+        if not (mod_settings.su35s_flanker_m and mod_settings.cca_assets):
             self.remove_aircraft("Su-35S")
         if not mod_settings.su57_felon:
             self.remove_aircraft("Su-57")

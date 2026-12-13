@@ -24,7 +24,6 @@ from game.theater import (
     AMMO_DEPOT_FRONTLINE_UNIT_CONTRIBUTION,
     ControlPoint,
     ControlPointType,
-    FREE_FRONTLINE_UNIT_SUPPLY,
     NavalControlPoint,
     ParkingType,
     Player,
@@ -351,7 +350,7 @@ class QBaseMenu2(QDialog):
 
     def generate_intel_tooltip(self) -> str:
         tooltip = (
-            f"Deployable unit limit ({self.cp.frontline_unit_count_limit}) = {FREE_FRONTLINE_UNIT_SUPPLY} (base) + "
+            f"Deployable unit limit ({self.cp.frontline_unit_count_limit}) = {self.game_model.game.settings.perf_frontline_units_free_supply} (base) + "
             f" {AMMO_DEPOT_FRONTLINE_UNIT_CONTRIBUTION} (per connected ammo depot) * {self.cp.total_ammo_depots_count} "
             f"(depots)"
         )

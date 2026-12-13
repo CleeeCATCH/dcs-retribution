@@ -118,6 +118,8 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.registerField("f_15_idf", self.f_15_idf)
         self.f_16_idf = QtWidgets.QCheckBox()
         self.registerField("f_16_idf", self.f_16_idf)
+        self.f16v_pobit = QtWidgets.QCheckBox()
+        self.registerField("f16v_pobit", self.f16v_pobit)
         self.fa_18efg = QtWidgets.QCheckBox()
         self.registerField("fa_18efg", self.fa_18efg)
         self.fa18ef_tanker = QtWidgets.QCheckBox()
@@ -126,6 +128,8 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.registerField("f22_raptor", self.f22_raptor)
         self.f22_efm = QtWidgets.QCheckBox()
         self.registerField("f22_efm", self.f22_efm)
+        self.f15ex = QtWidgets.QCheckBox()
+        self.registerField("f15ex", self.f15ex)
         self.f84g_thunderjet = QtWidgets.QCheckBox()
         self.registerField("f84g_thunderjet", self.f84g_thunderjet)
         self.f100_supersabre = QtWidgets.QCheckBox()
@@ -160,6 +164,8 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.registerField("high_digit_sams", self.high_digit_sams)
         self.swedishmilitaryassetspack = QtWidgets.QCheckBox()
         self.registerField("swedishmilitaryassetspack", self.swedishmilitaryassetspack)
+        self.cca_assets = QtWidgets.QCheckBox()
+        self.registerField("cca_assets", self.cca_assets)
         self.coldwarassets = QtWidgets.QCheckBox()
         self.registerField("coldwarassets", self.coldwarassets)
         self.SWPack = QtWidgets.QCheckBox()
@@ -194,7 +200,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.registerField("f111c", self.f111c)
 
         modHelpText = QtWidgets.QLabel(
-            "<p>Select the mods you have installed. If your chosen factions support them, you'll be able to use these mods in your campaign.</p>"
+            "<p>Select the mods you have installed. If your chosen factions support them, you'll be able to use these mods in your campaign.</p><p>Su-30 Flanker-H and Su-35S Flanker-M need Codename Community Assets: their custom stores come from that pack, and they are not used if it is unticked.</p>"
         )
         modHelpText.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -206,6 +212,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
             ("A-6A Intruder (v2.7.5.01)", self.a6a_intruder),
             ("A-7E Corsair II", self.a7e_corsair2),
             ("C-130J-30 Super Hercules (v6.8.2)", self.hercules),
+            ("Codename Community Assets (v1.2, Su-30/Su-35 weapons)", self.cca_assets),
             ("Cold War Assets mod (v1.2)", self.coldwarassets),
             (
                 "CurrentHill Chinese Military Assets pack (1.1.4)",
@@ -242,8 +249,10 @@ class GeneratorOptions(QtWidgets.QWizardPage):
             ("F-105 Thunderchief (v2.7.12.23x)", self.f105_thunderchief),
             ("F-106 Delta Dart (v2.9.4.101)", self.f106_deltadart),
             ("F-15D Baz (v1.0)", self.f15d_baz),
+            ("F-15EX Eagle II / F-15IA (V3 by Spino, EFM)", self.f15ex),
             ("F-15I Ra'am (v1.0 by IDF Mods Project)", self.f_15_idf),
             ("F-16I Sufa & F-16D (v3.6 by IDF Mods Project)", self.f_16_idf),
+            ("F-16V (by Pobit, F-16C bl.50 SDB/CFT/AAQ-13 stores)", self.f16v_pobit),
             ("F-22A Raptor (v2.0.0 released May 2025)", self.f22_raptor),
             ("F-22A Raptor Enhancement Mod (BHOOP EFM + NIGHTSTORM)", self.f22_efm),
             ("F-35A/B/C Lightning II (v2.9.2.103 FC3 EFM)", self.vsnf35),
@@ -271,8 +280,8 @@ class GeneratorOptions(QtWidgets.QWizardPage):
             ("Spanish Naval Assets pack (desdemicabina 3.2.0)", self.spanishnavypack),
             ("Star Wars Modpack 2.54+", self.SWPack),
             ("Su-15 Flagon (v1.0)", self.su15_flagon),
-            ("Su-30 Flanker-H (v2.8.04b + CWS 3.72)", self.su30_flanker_h),
-            ("Su-35S Flanker-M (standalone)", self.su35s_flanker_m),
+            ("Su-30 Flanker-H (v2.8.07b)", self.su30_flanker_h),
+            ("Su-35S Flanker-M (v2.0.51b)", self.su35s_flanker_m),
             ("Su-57 Felon (build-04)", self.su57_felon),
             ("Super Étendard (v2.5.5)", self.super_etendard),
             ("Tornado F3 ADV (1.0)", self.tornado_adv),
@@ -327,9 +336,11 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.f15d_baz.setChecked(s.get("f15d_baz", False))
         self.f_15_idf.setChecked(s.get("f_15_idf", False))
         self.f_16_idf.setChecked(s.get("f_16_idf", False))
+        self.f16v_pobit.setChecked(s.get("f16v_pobit", False))
         self.fa_18efg.setChecked(s.get("fa_18efg", False))
         self.f22_raptor.setChecked(s.get("f22_raptor", False))
         self.f22_efm.setChecked(s.get("f22_efm", False))
+        self.f15ex.setChecked(s.get("f15ex", False))
         self.f84g_thunderjet.setChecked(s.get("f84g_thunderjet", False))
         self.f100_supersabre.setChecked(s.get("f100_supersabre", False))
         self.f104_starfighter.setChecked(s.get("f104_starfighter", False))
@@ -370,3 +381,4 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.oh_6.setChecked(s.get("oh_6", False))
         self.oh_6_vietnamassetpack.setChecked(s.get("oh_6_vietnamassetpack", False))
         self.mam.setChecked(s.get("mam", False))
+        self.cca_assets.setChecked(s.get("cca_assets", False))

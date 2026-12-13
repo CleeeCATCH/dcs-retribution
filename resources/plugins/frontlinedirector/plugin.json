@@ -1,0 +1,49 @@
+{
+    "nameInUI": "Front line director",
+    "descriptionInUI": "Plans front lines in sectors with objectives and runs them live during the mission: terrain-aware battle positions, reserve task forces that counter-attack or follow up a breakthrough, attackers that push into gaps and seek out the enemy, air defence that keeps up with the front, base assaults that clear every defender out of the capture zone, idle units always given something to do, broken units falling back to cover, breakthroughs exploited toward the enemy base, ambushes, smarter front line artillery deployed on flat open ground, pop-up events and taskings using each side's real spare units, and wrecks that burn where they were destroyed.",
+    "defaultValue": true,
+    "specificOptions": [
+        {
+            "nameInUI": "Show sector objectives on the F10 map",
+            "mnemonic": "showMarks",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "Announce front line events",
+            "mnemonic": "messages",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "Front line status radio menu",
+            "mnemonic": "statusMenu",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "Pop-up events and taskings (uses each side's undeployed units)",
+            "mnemonic": "popupEvents",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "Destroyed vehicles burn and smoke",
+            "mnemonic": "battleSmoke",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "Debug logging",
+            "mnemonic": "debug",
+            "defaultValue": false
+        }
+    ],
+    "scriptsWorkOrders": [
+        {
+            "file": "frontline_director.lua",
+            "mnemonic": "frontlinedirector"
+        }
+    ],
+    "configurationWorkOrders": [
+        {
+            "file": "frontline-director-config.lua",
+            "mnemonic": "frontlinedirector-config"
+        }
+    ]
+}

@@ -126,7 +126,7 @@ class MissionGenerator:
         RebellionGenerator(self.mission, self.game).generate()
         TriggerGenerator(self.mission, self.game).generate()
         ForcedOptionsGenerator(self.mission, self.game).generate()
-        VisualsGenerator(self.mission, self.game).generate()
+        VisualsGenerator(self.mission, self.game, self.mission_data).generate()
         LuaGenerator(self.game, self.mission, self.mission_data).generate()
         DrawingsGenerator(self.mission, self.game).generate()
 
@@ -248,6 +248,9 @@ class MissionGenerator:
 
     def generate_ground_conflicts(self) -> None:
         """Generate FLOTs and JTACs for each active front line."""
+        # The plan made at turn start may predate changes to the frontline supply
+        # settings, so plan again with the current settings.
+        self.game.plan_ground_war()
         for front_line in self.game.theater.conflicts():
             player_cp = front_line.blue_cp
             enemy_cp = front_line.red_cp

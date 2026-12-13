@@ -1,5 +1,7 @@
 name: 2xAIM-9X
+type: AAM_IR
 year: 2003
 fallback: 2xAIM-9M
 clsids:
   - "LAU-115_2*LAU-127_AIM-9X"
+  - "{F-15EX_AIM-9X_O}"   # 2x AIM-9X-2 Sidewinder IR AAM (Outer Rail) (F-15EX)

@@ -1,6 +1,9 @@
 name: 2xAIM-260A JATM
+type: AAM_RADAR
 year: 2026
 fallback: 2xAIM-120D-3
 clsids:
   - "{LAU_115_2xAIM-260A}"   # LAU-115 with 2 x LAU-127 AIM-260A JATM
   - "{LAU_115_2xAIM-260}"   # LAU-115 with 2 x LAU-127 AIM-260A JATM - Active Radar NGAAM
+  - "{AMBER_2xAIM260A}"   # AMBER 2x AIM-260A - Active Radar AAM (F-15EX)
+  - "{F15EX_2xAIM-260A}"   # 2x AIM-260A - Active Radar AAM (Outer Rail) (F-15EX)

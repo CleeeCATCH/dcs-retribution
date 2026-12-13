@@ -12,6 +12,7 @@ from dcs.translation import String
 from dcs.triggers import TriggerStart
 
 from game.ato import FlightType
+from game.ato.flightwaypointtype import FlightWaypointType
 from game.data.units import UnitClass
 from game.dcs.unittype import UnitType
 from game.dcs.aircrafttype import AircraftType
@@ -19,10 +20,30 @@ from game.plugins import LuaPluginManager
 from game.theater import TheaterGroundObject
 from game.theater.iadsnetwork.iadsrole import IadsRole
 from game.utils import escape_string_for_lua
+from .dynamicactivation import managed_groups
 from .missiondata import MissionData
 
 if TYPE_CHECKING:
     from game import Game
+
+#: How the Tactical AI plugin treats each flight type. Flight types not listed here
+#: (support, transport, ...) are left alone.
+TACTICAL_AI_ROLES: dict[FlightType, str] = {
+    FlightType.BARCAP: "cap",
+    FlightType.TARCAP: "cap",
+    FlightType.INTERCEPTION: "cap",
+    FlightType.ESCORT: "fighter",
+    FlightType.SWEEP: "fighter",
+    FlightType.STRIKE: "striker",
+    FlightType.BAI: "striker",
+    FlightType.CAS: "striker",
+    FlightType.ANTISHIP: "striker",
+    FlightType.SEAD: "striker",
+    FlightType.DEAD: "striker",
+    FlightType.OCA_RUNWAY: "striker",
+    FlightType.OCA_AIRCRAFT: "striker",
+    FlightType.ARMED_RECON: "striker",
+}
 
 
 class LuaGenerator:
@@ -347,9 +368,155 @@ class LuaGenerator:
                 "engagementRangeMeters", str(escort.engagement_range_meters)
             )
 
+        self.generate_dynamic_activation_data(lua_data)
+        self.generate_front_line_director_data(lua_data)
+        self.generate_tactical_ai_data(lua_data)
+
         trigger = TriggerStart(comment="Set DCS Retribution data")
         trigger.add_action(DoScript(String(lua_data.create_operations_lua())))
         self.mission.triggerrules.triggers.append(trigger)
+
+    def generate_dynamic_activation_data(self, lua_data: LuaData) -> None:
+        settings = self.game.settings
+        if not settings.perf_dynamic_activation:
+            return
+        activation = lua_data.add_item("DynamicActivation")
+        activation.add_item("radiusMeters").set_value(
+            str(settings.perf_dynamic_activation_radius * 1000)
+        )
+        activation.add_item("airplaneRadiusMeters").set_value(
+            str(settings.perf_dynamic_activation_airplane_radius * 1000)
+        )
+        activation.add_item("sleepDelaySeconds").set_value(
+            str(settings.perf_dynamic_activation_sleep_delay * 60)
+        )
+        activation.add_item("debug").set_value(
+            "true" if settings.perf_dynamic_activation_debug else "false"
+        )
+        # Ground groups of fixed ground objects never move, so they are not treated
+        # as enemies approaching a sleeping group.
+        activation.add_item("fixedGroupNames").set_data_array(
+            [
+                group.group_name
+                for ground_object in self.game.theater.ground_objects
+                for group in ground_object.groups
+            ]
+        )
+        groups = activation.add_item("groups")
+        for group in managed_groups(self.game):
+            group_item = groups.add_item()
+            group_item.add_key_value("name", group.group_name)
+            group_item.add_key_value("coalition", group.coalition)
+            # pydcs x/y are DCS vec3 x/z.
+            group_item.add_key_value("x", str(group.x))
+            group_item.add_key_value("z", str(group.y))
+
+    def generate_front_line_director_data(self, lua_data: LuaData) -> None:
+        """Sector plans for the frontlinedirector plugin.
+
+        Sector indexes are 1-based on the Lua side. pydcs x/y are DCS vec3 x/z.
+        """
+        if not self.mission_data.front_line_director:
+            return
+        director = lua_data.add_item("FrontLineDirector")
+        director.add_item("movingUnits").set_value(
+            "true" if self.game.settings.perf_moving_units else "false"
+        )
+        director.add_item("artilleryStrikes").set_value(
+            "true" if self.game.settings.perf_artillery else "false"
+        )
+        # Player-called artillery plugins keep control of the blue batteries.
+        player_artillery = any(
+            self.game.settings.plugins.get(plugin) for plugin in ("arty", "artymbot")
+        )
+        director.add_item("playerArtillery").set_value(
+            "true" if player_artillery else "false"
+        )
+        front_lines = director.add_item("frontLines")
+        for info in self.mission_data.front_line_director:
+            front_line = front_lines.add_item()
+            # Tables with nested items only serialize their items.
+            front_line.add_item("name").set_value(info.name)
+            sectors = front_line.add_item("sectors")
+            for sector in info.sectors:
+                sector_item = sectors.add_item()
+                sector_item.add_key_value("x", str(sector.x))
+                sector_item.add_key_value("z", str(sector.y))
+                sector_item.add_key_value("width", str(sector.width))
+            sides = front_line.add_item("sides")
+            for side_name, side in (("blue", info.blue), ("red", info.red)):
+                side_item = sides.add_item(side_name)
+                side_item.add_key_value("stance", side.stance)
+                if side.main_effort is not None:
+                    side_item.add_key_value("mainEffort", str(side.main_effort + 1))
+                side_item.add_key_value("forwardHeading", str(side.forward_heading))
+                side_item.add_key_value("enemyBaseX", str(side.enemy_base_x))
+                side_item.add_key_value("enemyBaseZ", str(side.enemy_base_y))
+            groups = front_line.add_item("groups")
+            for group in info.groups:
+                group_item = groups.add_item()
+                group_item.add_key_value("name", group.group_name)
+                group_item.add_key_value("side", group.side)
+                group_item.add_key_value("role", group.role)
+                if group.sector is not None:
+                    group_item.add_key_value("sector", str(group.sector + 1))
+                group_item.add_key_value(
+                    "reserve", "true" if group.reserve else "false"
+                )
+                if group.weapon_range:
+                    group_item.add_key_value("range", str(group.weapon_range))
+            events = front_line.add_item("events")
+            for event in info.events:
+                event_item = events.add_item()
+                event_item.add_item("kind").set_value(event.kind)
+                event_item.add_item("side").set_value(event.side)
+                event_item.add_item("destinationX").set_value(str(event.destination_x))
+                event_item.add_item("destinationZ").set_value(str(event.destination_y))
+                event_groups = event_item.add_item("groups")
+                for group in event.groups:
+                    event_group = event_groups.add_item()
+                    event_group.add_key_value("name", group.group_name)
+                    event_group.add_key_value("role", group.role)
+
+    def generate_tactical_ai_data(self, lua_data: LuaData) -> None:
+        """Exports the AI flights the Tactical AI plugin manages.
+
+        Player flights are left out: the plugin never overrides a human.
+        """
+        flights_object = lua_data.add_item("TacticalAI").add_item("flights")
+        for flight in self.mission_data.flights:
+            if flight.client_units:
+                continue
+            role = TACTICAL_AI_ROLES.get(flight.flight_type)
+            if role is None:
+                continue
+            item = flights_object.add_item()
+            item.add_data_array("units", [unit.name for unit in flight.units])
+            item.add_key_value("side", "2" if flight.friendly.is_blue else "1")
+            item.add_key_value("role", role)
+            item.add_key_value("flightType", str(flight.flight_type))
+            item.add_key_value("package", str(id(flight.package)))
+            item.add_key_value(
+                "escort", "true" if flight.flight_type is FlightType.ESCORT else "false"
+            )
+
+            patrol_points = [
+                wp.position
+                for wp in flight.waypoints
+                if wp.waypoint_type
+                in (FlightWaypointType.PATROL_TRACK, FlightWaypointType.PATROL)
+            ]
+            target = flight.package.target.position
+            if patrol_points:
+                anchor_x = sum(p.x for p in patrol_points) / len(patrol_points)
+                anchor_y = sum(p.y for p in patrol_points) / len(patrol_points)
+            else:
+                anchor_x, anchor_y = target.x, target.y
+            if role == "cap":
+                item.add_key_value("anchorX", str(anchor_x))
+                item.add_key_value("anchorY", str(anchor_y))
+            item.add_key_value("targetX", str(target.x))
+            item.add_key_value("targetY", str(target.y))
 
     def inject_lua_trigger(self, contents: str, comment: str) -> None:
         trigger = TriggerStart(comment=comment)

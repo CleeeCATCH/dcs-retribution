@@ -90,6 +90,7 @@ class FlightGroupConfigurator:
         self.setup_props()
         self.setup_payloads()
         self.setup_fuel()
+        self.setup_countermeasures()
 
         laser_codes: list[Optional[int]] = []
         for unit, member in zip(self.group.units, self.flight.iter_members()):
@@ -418,7 +419,7 @@ class FlightGroupConfigurator:
     def setup_payload(self, unit: FlyingUnit, member: FlightMember) -> None:
         unit.pylons.clear()
 
-        loadout = member.loadout
+        loadout = member.loadout.with_preferred_a2a_missiles_for(self.flight)
         if self.game.settings.restrict_weapons_by_date:
             # Always apply target overrides for AI, only for players if setting is enabled
             should_apply_overrides = (
@@ -463,6 +464,13 @@ class FlightGroupConfigurator:
         merged = {**defaults, **(base or {})}
         merged["laser_code"] = laser_code.code
         return merged
+
+    def setup_countermeasures(self) -> None:
+        for unit in self.group.units:
+            if self.flight.chaff is not None:
+                unit.chaff = self.flight.chaff
+            if self.flight.flare is not None:
+                unit.flare = self.flight.flare
 
     def setup_fuel(self) -> None:
         fuel = self.flight.state.estimate_fuel()

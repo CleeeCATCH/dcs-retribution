@@ -28,6 +28,16 @@ class WeaponsSu30:
     CMII__TV_Guided = {"clsid": "{SU30_CM2}", "name": "CMII, TV Guided", "weight": 1240}
 
     DAMOCLES___Targeting_Pod = {
+        "clsid": "{SU30_DAMOCLES}",
+        "name": "DAMOCLES - Targeting Pod",
+        "weight": 208,
+    }
+
+    # The Su-30 mod used to be the only thing that registered {DAMOCLES}, and its
+    # 2.8.07b pylon tables and the Codename Community Assets pack use
+    # {SU30_DAMOCLES} instead. This entry keeps the older CLSID known, because the
+    # customized Rafale payloads still carry it.
+    DAMOCLES___Targeting_Pod___Legacy_CLSID = {
         "clsid": "{DAMOCLES}",
         "name": "DAMOCLES - Targeting Pod",
         "weight": 208,
@@ -181,7 +191,7 @@ class WeaponsSu30:
     }
 
     LITENING___Targeting_Pod = {
-        "clsid": "{LITENING_POD}",
+        "clsid": "{SU30_LITENING_POD}",
         "name": "LITENING - Targeting Pod",
         "weight": 1.4789,
     }
@@ -778,6 +788,7 @@ class Su_30SM(PlaneType):
             3,
             RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
         )
+        Kh_59M__AS_18_Kazoo___930kg = (3, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     class Pylon4:
         R_27R1__AA_10_Alamo_A____Semi_Act_Rdr = (
@@ -924,6 +935,7 @@ class Su_30SM(PlaneType):
             4,
             RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
         )
+        Kh_59M__AS_18_Kazoo___930kg = (4, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     class Pylon5:
         R_27R1__AA_10_Alamo_A____Semi_Act_Rdr = (
@@ -1171,6 +1183,7 @@ class Su_30SM(PlaneType):
             6,
             RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
         )
+        L_081_Fantasmagoria_ELINT_pod = (6, Weapons.L_081_Fantasmagoria_ELINT_pod)
 
     class Pylon7:
         R_27R1__AA_10_Alamo_A____Semi_Act_Rdr = (
@@ -1561,6 +1574,7 @@ class Su_30SM(PlaneType):
             9,
             RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
         )
+        Kh_59M__AS_18_Kazoo___930kg = (9, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     class Pylon10:
         R_73__AA_11_Archer____Infra_Red = (10, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -1757,6 +1771,7 @@ class Su_30SM(PlaneType):
             10,
             RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
         )
+        Kh_59M__AS_18_Kazoo___930kg = (10, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     class Pylon11:
         R_73__AA_11_Archer____Infra_Red = (11, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -2178,6 +2193,8 @@ class Su_30MKA(PlaneType):
             3,
             Weapons._2_x_B_8M1___20_x_UnGd_Rkts__80_mm_S_8OFP2_MPP,
         )
+        Kh_31P__AS_17_Krypton____600kg = (3, Weapons.Kh_31P__AS_17_Krypton____600kg)
+        Kh_59M__AS_18_Kazoo___930kg = (3, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 
@@ -2267,6 +2284,7 @@ class Su_30MKA(PlaneType):
             4,
             Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
         )
+        Kh_59M__AS_18_Kazoo___930kg = (4, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 
@@ -2418,6 +2436,7 @@ class Su_30MKA(PlaneType):
             6,
             Weapons.RBK_500___268_x_PTAB_1M__500kg_CBU_Light_HEAT_AP,
         )
+        L_081_Fantasmagoria_ELINT_pod = (6, Weapons.L_081_Fantasmagoria_ELINT_pod)
 
     # ERRR <CLEAN>
 
@@ -2567,6 +2586,10 @@ class Su_30MKA(PlaneType):
             8,
             Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
         )
+        DAMOCLES___Targeting_Pod___Legacy_CLSID = (
+            8,
+            Weapons.DAMOCLES___Targeting_Pod___Legacy_CLSID,
+        )
 
     # ERRR {DAMOCLES}
     # ERRR <CLEAN>
@@ -2657,6 +2680,7 @@ class Su_30MKA(PlaneType):
             9,
             Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
         )
+        Kh_59M__AS_18_Kazoo___930kg = (9, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 
@@ -2776,6 +2800,7 @@ class Su_30MKA(PlaneType):
             Weapons._2_x_B_8M1___20_x_UnGd_Rkts__80_mm_S_8OFP2_MPP,
         )
         _2_x_S_25 = (10, Weapons._2_x_S_25)
+        Kh_59M__AS_18_Kazoo___930kg = (10, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 
@@ -3200,6 +3225,7 @@ class Su_30MKM(PlaneType):
             Weapons.GBU_38___JDAM__500lb_GPS_Guided_Bomb,
         )
         GBU_12___500lb_Laser_Guided_Bomb = (3, Weapons.GBU_12___500lb_Laser_Guided_Bomb)
+        Kh_59M__AS_18_Kazoo___930kg = (3, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 
@@ -3299,6 +3325,7 @@ class Su_30MKM(PlaneType):
             Weapons.GBU_38___JDAM__500lb_GPS_Guided_Bomb,
         )
         GBU_12___500lb_Laser_Guided_Bomb = (4, Weapons.GBU_12___500lb_Laser_Guided_Bomb)
+        Kh_59M__AS_18_Kazoo___930kg = (4, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     class Pylon5:
         R_27R1__AA_10_Alamo_A____Semi_Act_Rdr = (
@@ -3453,6 +3480,7 @@ class Su_30MKM(PlaneType):
             Weapons.GBU_38___JDAM__500lb_GPS_Guided_Bomb,
         )
         GBU_12___500lb_Laser_Guided_Bomb = (6, Weapons.GBU_12___500lb_Laser_Guided_Bomb)
+        L_081_Fantasmagoria_ELINT_pod = (6, Weapons.L_081_Fantasmagoria_ELINT_pod)
 
     class Pylon7:
         R_27R1__AA_10_Alamo_A____Semi_Act_Rdr = (
@@ -3704,6 +3732,7 @@ class Su_30MKM(PlaneType):
             Weapons.GBU_38___JDAM__500lb_GPS_Guided_Bomb,
         )
         GBU_12___500lb_Laser_Guided_Bomb = (9, Weapons.GBU_12___500lb_Laser_Guided_Bomb)
+        Kh_59M__AS_18_Kazoo___930kg = (9, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     class Pylon10:
         R_73__AA_11_Archer____Infra_Red = (10, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -3845,6 +3874,7 @@ class Su_30MKM(PlaneType):
             10,
             Weapons.GBU_12___500lb_Laser_Guided_Bomb,
         )
+        Kh_59M__AS_18_Kazoo___930kg = (10, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     class Pylon11:
         R_73__AA_11_Archer____Infra_Red = (11, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -4285,6 +4315,7 @@ class Su_30MKI(PlaneType):
             Weapons._2_x_B_8M1___20_x_UnGd_Rkts__80_mm_S_8OFP2_MPP,
         )
         _2_x_S_25 = (3, Weapons._2_x_S_25)
+        Kh_59M__AS_18_Kazoo___930kg = (3, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 
@@ -4382,6 +4413,7 @@ class Su_30MKI(PlaneType):
             4,
             Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
         )
+        Kh_59M__AS_18_Kazoo___930kg = (4, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 
@@ -4462,6 +4494,8 @@ class Su_30MKI(PlaneType):
         )
         APK_9_POD = (5, Weapons.APK_9_POD)
         L_081_Fantasmagoria_ELINT_pod = (5, Weapons.L_081_Fantasmagoria_ELINT_pod)
+        CMII__TV_Guided = (5, Weapons.CMII__TV_Guided)
+        Kh_59M__AS_18_Kazoo___930kg = (5, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 
@@ -4547,6 +4581,7 @@ class Su_30MKI(PlaneType):
             Weapons.RBK_500___268_x_PTAB_1M__500kg_CBU_Light_HEAT_AP,
         )
         EL_M_2060 = (6, Weapons.EL_M_2060)
+        L_081_Fantasmagoria_ELINT_pod = (6, Weapons.L_081_Fantasmagoria_ELINT_pod)
 
     # ERRR <CLEAN>
 
@@ -4703,6 +4738,7 @@ class Su_30MKI(PlaneType):
             Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
         )
         LITENING___Targeting_Pod = (8, Weapons.LITENING___Targeting_Pod)
+        CMII__TV_Guided = (8, Weapons.CMII__TV_Guided)
 
     # ERRR <CLEAN>
 
@@ -4800,6 +4836,7 @@ class Su_30MKI(PlaneType):
             9,
             Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
         )
+        Kh_59M__AS_18_Kazoo___930kg = (9, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 
@@ -4936,6 +4973,7 @@ class Su_30MKI(PlaneType):
             Weapons._2_x_B_8M1___20_x_UnGd_Rkts__80_mm_S_8OFP2_MPP,
         )
         _2_x_S_25 = (10, Weapons._2_x_S_25)
+        Kh_59M__AS_18_Kazoo___930kg = (10, Weapons.Kh_59M__AS_18_Kazoo___930kg)
 
     # ERRR <CLEAN>
 

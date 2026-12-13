@@ -241,6 +241,18 @@ class Settings:
             "provided the faction has access to them."
         ),
     )
+    autoplan_scale_escorts_to_air_threat: bool = boolean_option(
+        "Auto-planner sizes fighter escorts to the enemy air threat",
+        page=CAMPAIGN_DOCTRINE_PAGE,
+        section=GENERAL_SECTION,
+        default=True,
+        invert=False,
+        detail=(
+            "If checked, packages whose route is covered by a large enemy fighter "
+            "force get a four-ship escort instead of a two-ship, when the aircraft "
+            "are available."
+        ),
+    )
     autoplan_tankers_for_oca: bool = boolean_option(
         "Auto-planner plans refueling flights for OCA packages",
         page=CAMPAIGN_DOCTRINE_PAGE,
@@ -700,6 +712,34 @@ class Settings:
         detail=(
             "Aircraft auto-purchase is directed by the auto-planner, so disabling "
             "auto-planning disables auto-purchase."
+        ),
+    )
+    max_auto_planned_packages_player: int = bounded_int_option(
+        "Maximum auto-planned packages per turn (player)",
+        CAMPAIGN_MANAGEMENT_PAGE,
+        HQ_AUTOMATION_SECTION,
+        default=0,
+        min=0,
+        max=100,
+        detail=(
+            "Limits how many packages the auto-planner creates for the player's "
+            "coalition each turn. 0 means no limit. BARCAP, AEW&C and tanker "
+            "packages are not counted, so the limit only applies to other missions, "
+            "which are planned in priority order. Packages you create manually and "
+            "transport/ferry flights are not counted either."
+        ),
+    )
+    max_auto_planned_packages_enemy: int = bounded_int_option(
+        "Maximum auto-planned packages per turn (enemy)",
+        CAMPAIGN_MANAGEMENT_PAGE,
+        HQ_AUTOMATION_SECTION,
+        default=0,
+        min=0,
+        max=100,
+        detail=(
+            "Limits how many packages the enemy auto-planner creates each turn. "
+            "0 means no limit. BARCAP, AEW&C, tanker, transport and ferry "
+            "packages are not counted."
         ),
     )
     auto_ato_behavior_awacs: bool = boolean_option(
@@ -1294,6 +1334,20 @@ class Settings:
         max=300,
         causes_expensive_game_update=True,
     )
+    perf_frontline_units_free_supply: int = bounded_int_option(
+        "Free ground units deployed per frontline base (without ammo depots)",
+        page=MISSION_GENERATOR_PAGE,
+        section=PERFORMANCE_SECTION,
+        default=15,
+        min=0,
+        max=300,
+        detail=(
+            "Base number of ground units a control point can deploy to the front "
+            "line. Each living connected ammo depot adds 12 more, up to the "
+            "maximum set above."
+        ),
+        causes_expensive_game_update=True,
+    )
     perf_infantry: bool = boolean_option(
         "Generate infantry squads alongside vehicles",
         page=MISSION_GENERATOR_PAGE,
@@ -1356,6 +1410,56 @@ class Settings:
             "If enabled, AI flights will de-spawn over their base "
             "if the start-up type was manually changed to 'In-Flight'."
         ),
+    )
+    perf_dynamic_activation: bool = boolean_option(
+        "Put idle ground units to sleep",
+        page=MISSION_GENERATOR_PAGE,
+        section=PERFORMANCE_SECTION,
+        default=False,
+        detail=(
+            "Switches off the AI of ground units at battle positions, motorpools and "
+            "strike targets while no enemy ground unit, enemy helicopter or player "
+            "is within the wake radius, or an enemy airplane within the airplane "
+            "wake radius. Sleeping units can still be seen, attacked "
+            "and destroyed, and wake up as soon as they are hit. Air defences, "
+            "ships, artillery and missile launchers are never put to sleep."
+        ),
+    )
+    perf_dynamic_activation_radius: int = bounded_int_option(
+        "Wake radius for sleeping ground units (km)",
+        page=MISSION_GENERATOR_PAGE,
+        section=PERFORMANCE_SECTION,
+        default=20,
+        min=5,
+        max=100,
+    )
+    perf_dynamic_activation_airplane_radius: int = bounded_int_option(
+        "Wake radius for enemy airplanes (km)",
+        page=MISSION_GENERATOR_PAGE,
+        section=PERFORMANCE_SECTION,
+        default=5,
+        min=0,
+        max=100,
+        detail=(
+            "Airborne enemy airplanes wake sleeping ground units within this "
+            "distance. Keep it smaller than the main wake radius: during strike "
+            "waves jets are over most of the map, and a large radius wakes every "
+            "group along their routes. 0 means airplanes never wake units."
+        ),
+    )
+    perf_dynamic_activation_sleep_delay: int = bounded_int_option(
+        "Delay before idle ground units go back to sleep (minutes)",
+        page=MISSION_GENERATOR_PAGE,
+        section=PERFORMANCE_SECTION,
+        default=3,
+        min=0,
+        max=60,
+    )
+    perf_dynamic_activation_debug: bool = boolean_option(
+        "Log sleeping ground unit counts to dcs.log",
+        page=MISSION_GENERATOR_PAGE,
+        section=PERFORMANCE_SECTION,
+        default=False,
     )
     pretense_maxdistfromfront_distance: int = bounded_int_option(
         "Max distance from front (km)",
@@ -1501,10 +1605,26 @@ class Settings:
     enable_air_wing_adjustments: bool = False
     enable_enemy_buy_sell: bool = False
 
+    # Preferred air-to-air missiles, ranked best first, by missile family name (see
+    # game.data.a2amissiles). Edited on the "Air-to-Air Missiles" settings page. Empty
+    # lists keep the missiles of the default loadouts, which is how every new campaign
+    # starts (see reset_preferred_missiles).
+    player_preferred_radar_missiles: list[str] = field(default_factory=list)
+    player_preferred_ir_missiles: list[str] = field(default_factory=list)
+    enemy_preferred_radar_missiles: list[str] = field(default_factory=list)
+    enemy_preferred_ir_missiles: list[str] = field(default_factory=list)
+
     # LUA Plugins system
     plugins: Dict[str, bool] = field(default_factory=dict)
 
     only_player_takeoff: bool = True  # Legacy parameter do not use
+
+    def reset_preferred_missiles(self) -> None:
+        """Go back to the missiles of the default loadouts."""
+        self.player_preferred_radar_missiles = []
+        self.player_preferred_ir_missiles = []
+        self.enemy_preferred_radar_missiles = []
+        self.enemy_preferred_ir_missiles = []
 
     @staticmethod
     def plugin_settings_key(identifier: str) -> str:

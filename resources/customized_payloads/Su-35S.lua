@@ -6,7 +6,7 @@ local unitPayloads = {
 			["name"] = "CAP",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -65,7 +65,7 @@ local unitPayloads = {
 			["name"] = "Retribution Intercept",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -122,7 +122,7 @@ local unitPayloads = {
 			["name"] = "Retribution SEAD",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -154,19 +154,19 @@ local unitPayloads = {
 					["num"] = 5,
 				},
 				[9] = {
-					["CLSID"] = "{SU30_KH59MK2}",
+					["CLSID"] = "{SU35_KH59MK2}",
 					["num"] = 4,
 				},
 				[10] = {
-					["CLSID"] = "{SU30_KH59MK2}",
+					["CLSID"] = "{SU35_KH59MK2}",
 					["num"] = 3,
 				},
 				[11] = {
-					["CLSID"] = "{SU30_KH59MK2}",
+					["CLSID"] = "{SU35_KH59MK2}",
 					["num"] = 9,
 				},
 				[12] = {
-					["CLSID"] = "{SU30_KH59MK2}",
+					["CLSID"] = "{SU35_KH59MK2}",
 					["num"] = 10,
 				},
 			},
@@ -179,7 +179,7 @@ local unitPayloads = {
 			["name"] = "Retribution Strike",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -238,7 +238,7 @@ local unitPayloads = {
 			["name"] = "Retribution BAI",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -296,7 +296,7 @@ local unitPayloads = {
 			["name"] = "Retribution Antiship",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -352,7 +352,7 @@ local unitPayloads = {
 			["name"] = "Retribution CAS",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -410,7 +410,7 @@ local unitPayloads = {
 			["name"] = "Retribution OCA/Aircraft",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -468,7 +468,7 @@ local unitPayloads = {
 			["name"] = "Retribution OCA/Runway",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -525,7 +525,7 @@ local unitPayloads = {
 			["name"] = "Retribution DEAD",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{0519A264-0AB6-11d6-9193-00A0249B6F00}", -- Fantasmagoria
+					["CLSID"] = "{SU35_L265_L}", -- L265 ECM (left)
 					["num"] = 12,
 				},
 				[2] = {
@@ -557,19 +557,19 @@ local unitPayloads = {
 					["num"] = 5,
 				},
 				[9] = {
-					["CLSID"] = "{SU30_KH59MK2}",
+					["CLSID"] = "{SU35_KH59MK2}",
 					["num"] = 4,
 				},
 				[10] = {
-					["CLSID"] = "{SU30_KH59MK2}",
+					["CLSID"] = "{SU35_KH59MK2}",
 					["num"] = 3,
 				},
 				[11] = {
-					["CLSID"] = "{SU30_KH59MK2}",
+					["CLSID"] = "{SU35_KH59MK2}",
 					["num"] = 9,
 				},
 				[12] = {
-					["CLSID"] = "{SU30_KH59MK2}",
+					["CLSID"] = "{SU35_KH59MK2}",
 					["num"] = 10,
 				},
 			},

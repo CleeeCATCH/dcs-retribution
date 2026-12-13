@@ -43,7 +43,7 @@ class WeaponsSu35s:
     Kh_31P__AS_17_Krypton____600kg = {
         "clsid": "{SU30_KH31P}",
         "name": "Kh-31P (AS-17 Krypton) - 600kg",
-        "weight": 786,
+        "weight": 600,
     }
     Kh_36__AS_23____600kg_Grom_E1 = {
         "clsid": "{SU30_KH36}",
@@ -153,7 +153,7 @@ class WeaponsSu35s:
     R_27ER1__AA_10_Alamo_C____Semi_Act_Extended_Range = {
         "clsid": "{SU30_R27ER}",
         "name": "R-27ER1 (AA-10 Alamo C) - Semi-Act Extended Range",
-        "weight": 354,
+        "weight": 350,
     }
     R_27ET1__AA_10_Alamo_D____IR_Extended_Range = {
         "clsid": "{SU30_R27ET}",
@@ -183,7 +183,7 @@ class WeaponsSu35s:
     R_73L__AA_11_Archer_L____Infra_Red = {
         "clsid": "{Su30-R-73L-AA}",
         "name": "R-73L (AA-11 Archer L) - Infra Red",
-        "weight": 105,
+        "weight": 106,
     }
     R_74M__AA_11_Archer_M____Infra_Red = {
         "clsid": "{Su30-R-73M-AA}",
@@ -234,6 +234,67 @@ class WeaponsSu35s:
         "clsid": "{Su30SM_T220}",
         "name": "T220 FLIR/LDT POD",
         "weight": 295,
+    }
+
+    Kh_38MAE___500kg__INS___active_radar = {
+        "clsid": "{SU35_KH38MAE}",
+        "name": "Kh-38MAE - 500kg, INS + active radar",
+        "weight": 520,
+    }
+    Kh_38MLE___500kg__INS___semi_active_laser = {
+        "clsid": "{SU35_KH38MLE}",
+        "name": "Kh-38MLE - 500kg, INS + semi-active laser",
+        "weight": 520,
+    }
+    Kh_38MTE___500kg__INS___thermal_imaging = {
+        "clsid": "{SU35_KH38MTE}",
+        "name": "Kh-38MTE - 500kg, INS + thermal imaging",
+        "weight": 505,
+    }
+    Kh_59MK2__Su_35____700kg = {
+        "clsid": "{SU35_KH59MK2}",
+        "name": "Kh-59MK2 (Su-35) - 700kg",
+        "weight": 886,
+    }
+    Kh_59M__Su_35____930kg = {
+        "clsid": "{SU35_KH59M}",
+        "name": "Kh-59M (Su-35) - 930kg",
+        "weight": 1116,
+    }
+    FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb = {
+        "clsid": "{SU35_UMPK_FAB500}",
+        "name": "FAB-500M62 UMPK (Su-35), 500kg Glide Bomb",
+        "weight": 570,
+    }
+    FAB_500_M54__Su_35____474kg__freefall = {
+        "clsid": "{SU35_FAB500M54}",
+        "name": "FAB-500 M54 (Su-35) - 474kg, freefall",
+        "weight": 474,
+    }
+    FAB_250_M62__Su_35____241kg__freefall = {
+        "clsid": "{SU35_FAB250M62}",
+        "name": "FAB-250 M62 (Su-35) - 241kg, freefall",
+        "weight": 241,
+    }
+    RN_244__Su_35____260kg = {
+        "clsid": "{SU35_RN244}",
+        "name": "RN-244 (Su-35) - 260kg",
+        "weight": 260,
+    }
+    MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg = {
+        "clsid": "{SU35_MBD3_FAB100}",
+        "name": "MBD3-U6-68 (Su-35) with 6 x FAB-100 - 100kg",
+        "weight": 660,
+    }
+    MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg = {
+        "clsid": "{SU35_MBD3_FAB250}",
+        "name": "MBD3-U6-68 (Su-35) with 6 x FAB-250 - 250kg",
+        "weight": 1560,
+    }
+    L265_ECM_Pod__Left_ = {
+        "clsid": "{SU35_L265_L}",
+        "name": "L265 ECM Pod (Left)",
+        "weight": 150,
     }
 
 
@@ -355,6 +416,7 @@ class Su_35S(PlaneType):
             1,
             Weapons.R_74M2__AA_11_Archer_M2____Infra_Red,
         )
+        L005_Sorbtsiya_ECM_pod__left_ = (1, Weapons.L005_Sorbtsiya_ECM_pod__left_)
         L265_ECM_Pod__Right_ = (1, Weapons.L265_ECM_Pod__Right_)
         Smoke_Generator___red = (1, Weapons.Smoke_Generator___red)
         Smoke_Generator___green = (1, Weapons.Smoke_Generator___green)
@@ -397,18 +459,6 @@ class Su_35S(PlaneType):
         Smoke_Generator___yellow = (2, Weapons.Smoke_Generator___yellow)
         Smoke_Generator___orange = (2, Weapons.Smoke_Generator___orange)
         Smoke_Generator___Black = (2, Weapons.Smoke_Generator___Black)
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            2,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            2,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            2,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
 
     class Pylon3:
         R_73__AA_11_Archer____Infra_Red = (3, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -473,14 +523,20 @@ class Su_35S(PlaneType):
             Weapons.R_37M__AA_13_Axehead____Active_Rdr,
         )
         Kh_31P__AS_17_Krypton____600kg = (3, Weapons.Kh_31P__AS_17_Krypton____600kg)
-        Kh_59M__AS_18_Kazoo____930kg__ASM__IN = (
-            3,
-            Weapons.Kh_59M__AS_18_Kazoo____930kg__ASM__IN,
-        )
+        Kh_59M__Su_35____930kg = (3, Weapons.Kh_59M__Su_35____930kg)
         Kh_36__AS_23____600kg_Grom_E1 = (3, Weapons.Kh_36__AS_23____600kg_Grom_E1)
-        KH_38MTE__AS_23__IR_Guided = (3, Weapons.KH_38MTE__AS_23__IR_Guided)
-        KH_38MLE__AS_23___Semi_Act_Laser = (3, Weapons.KH_38MLE__AS_23___Semi_Act_Laser)
-        Kh_38MAE__AS_23____500kg = (3, Weapons.Kh_38MAE__AS_23____500kg)
+        Kh_38MTE___500kg__INS___thermal_imaging = (
+            3,
+            Weapons.Kh_38MTE___500kg__INS___thermal_imaging,
+        )
+        Kh_38MLE___500kg__INS___semi_active_laser = (
+            3,
+            Weapons.Kh_38MLE___500kg__INS___semi_active_laser,
+        )
+        Kh_38MAE___500kg__INS___active_radar = (
+            3,
+            Weapons.Kh_38MAE___500kg__INS___active_radar,
+        )
         Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__ = (
             3,
             Weapons.Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__,
@@ -489,20 +545,17 @@ class Su_35S(PlaneType):
             3,
             Weapons.KH_29L__AS_14_Kedge___Semi_Act_Laser,
         )
-        Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__ = (
-            3,
-            Weapons.Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__,
-        )
         KH_29TE__AS_14_Kedge___TV_Guided = (3, Weapons.KH_29TE__AS_14_Kedge___TV_Guided)
+        AGM_65K_TV_Guided_Missile = (3, Weapons.AGM_65K_TV_Guided_Missile)
         Kh_59MK__AS_18_Kazoo____930kg = (3, Weapons.Kh_59MK__AS_18_Kazoo____930kg)
         Kh_31A__AS_17_Krypton____610kg = (3, Weapons.Kh_31A__AS_17_Krypton____610kg)
         Kh_35__AS_20_Kayak____520kg = (3, Weapons.Kh_35__AS_20_Kayak____520kg)
         Kh_35UE__AS_20_Kayak____520kg = (3, Weapons.Kh_35UE__AS_20_Kayak____520kg)
         Kh_31AD__AS_17_Krypton____715kg = (3, Weapons.Kh_31AD__AS_17_Krypton____715kg)
         Kh_31PD__AS_17_Krypton____710kg = (3, Weapons.Kh_31PD__AS_17_Krypton____710kg)
-        Kh_59MK2__AS_22_Kazoo____700kg = (3, Weapons.Kh_59MK2__AS_22_Kazoo____700kg)
+        Kh_59MK2__Su_35____700kg = (3, Weapons.Kh_59MK2__Su_35____700kg)
         KAB_500Kr___500kg_TV_Guided_Bomb = (3, Weapons.KAB_500Kr___500kg_TV_Guided_Bomb)
-        KAB_500S___500kg__GPS_Guided = (3, Weapons.KAB_500S___500kg__GPS_Guided)
+        KAB_500S___500kg_GPS_Guided_Bomb = (3, Weapons.KAB_500S___500kg_GPS_Guided_Bomb)
         KAB_500LG___500kg_Laser_Guided_Bomb = (
             3,
             Weapons.KAB_500LG___500kg_Laser_Guided_Bomb,
@@ -532,20 +585,27 @@ class Su_35S(PlaneType):
             3,
             Weapons.RBK_250___42_x_PTAB_2_5M__250kg_CBU_Medium_HEAT_AP,
         )
-        FAB_500_M54___474kg__freefall = (3, Weapons.FAB_500_M54___474kg__freefall)
+        FAB_500_M54__Su_35____474kg__freefall = (
+            3,
+            Weapons.FAB_500_M54__Su_35____474kg__freefall,
+        )
         FAB_500M_62___500_kg_GP_Bomb_LD = (3, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
-        FAB_500M62_UMPK__500kg_Glide_Bomb = (
+        FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb = (
             3,
-            Weapons.FAB_500M62_UMPK__500kg_Glide_Bomb,
+            Weapons.FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb,
         )
-        FAB_250_M62___227kg__freefall = (3, Weapons.FAB_250_M62___227kg__freefall)
-        MBD3_U6_68_with_6_x_FAB_250___250kg = (
+        FAB_250_M62__Su_35____241kg__freefall = (
             3,
-            Weapons.MBD3_U6_68_with_6_x_FAB_250___250kg,
+            Weapons.FAB_250_M62__Su_35____241kg__freefall,
         )
-        MBD3_U6_68_with_6_x_FAB_100___100kg = (
+        # ERRR {37DCC01E-9E02-432F-B61D-10C166CA2798NV}
+        MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg = (
             3,
-            Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg,
+        )
+        MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg = (
+            3,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg,
         )
         RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP = (
             3,
@@ -568,22 +628,6 @@ class Su_35S(PlaneType):
             Weapons._2_x_B_8M1___20_x_UnGd_Rkts__80_mm_S_8OFP2_MPP,
         )
         _2_x_S_25 = (3, Weapons._2_x_S_25)
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            3,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            3,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            3,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
-        Mk_R_37M__AA_13_Axehead____Active_Rdr = (
-            3,
-            RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
-        )
 
     class Pylon4:
         R_27R1__AA_10_Alamo_A____Semi_Act_Rdr = (
@@ -620,9 +664,18 @@ class Su_35S(PlaneType):
         )
         Kh_31P__AS_17_Krypton____600kg = (4, Weapons.Kh_31P__AS_17_Krypton____600kg)
         Kh_36__AS_23____600kg_Grom_E1 = (4, Weapons.Kh_36__AS_23____600kg_Grom_E1)
-        KH_38MTE__AS_23__IR_Guided = (4, Weapons.KH_38MTE__AS_23__IR_Guided)
-        KH_38MLE__AS_23___Semi_Act_Laser = (4, Weapons.KH_38MLE__AS_23___Semi_Act_Laser)
-        Kh_38MAE__AS_23____500kg = (4, Weapons.Kh_38MAE__AS_23____500kg)
+        Kh_38MTE___500kg__INS___thermal_imaging = (
+            4,
+            Weapons.Kh_38MTE___500kg__INS___thermal_imaging,
+        )
+        Kh_38MLE___500kg__INS___semi_active_laser = (
+            4,
+            Weapons.Kh_38MLE___500kg__INS___semi_active_laser,
+        )
+        Kh_38MAE___500kg__INS___active_radar = (
+            4,
+            Weapons.Kh_38MAE___500kg__INS___active_radar,
+        )
         Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__ = (
             4,
             Weapons.Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__,
@@ -631,29 +684,24 @@ class Su_35S(PlaneType):
             4,
             Weapons.KH_29L__AS_14_Kedge___Semi_Act_Laser,
         )
-        Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__ = (
-            4,
-            Weapons.Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__,
-        )
         KH_29TE__AS_14_Kedge___TV_Guided = (4, Weapons.KH_29TE__AS_14_Kedge___TV_Guided)
-        Kh_59M__AS_18_Kazoo____930kg__ASM__IN = (
-            4,
-            Weapons.Kh_59M__AS_18_Kazoo____930kg__ASM__IN,
-        )
+        Kh_59M__Su_35____930kg = (4, Weapons.Kh_59M__Su_35____930kg)
         Kh_59MK__AS_18_Kazoo____930kg = (4, Weapons.Kh_59MK__AS_18_Kazoo____930kg)
         Kh_31A__AS_17_Krypton____610kg = (4, Weapons.Kh_31A__AS_17_Krypton____610kg)
         Kh_35__AS_20_Kayak____520kg = (4, Weapons.Kh_35__AS_20_Kayak____520kg)
         Kh_35UE__AS_20_Kayak____520kg = (4, Weapons.Kh_35UE__AS_20_Kayak____520kg)
         Kh_31AD__AS_17_Krypton____715kg = (4, Weapons.Kh_31AD__AS_17_Krypton____715kg)
         Kh_31PD__AS_17_Krypton____710kg = (4, Weapons.Kh_31PD__AS_17_Krypton____710kg)
-        Kh_59MK2__AS_22_Kazoo____700kg = (4, Weapons.Kh_59MK2__AS_22_Kazoo____700kg)
+        Kh_59MK2__Su_35____700kg = (4, Weapons.Kh_59MK2__Su_35____700kg)
         KAB_500Kr___500kg_TV_Guided_Bomb = (4, Weapons.KAB_500Kr___500kg_TV_Guided_Bomb)
-        KAB_500S___500kg__GPS_Guided = (4, Weapons.KAB_500S___500kg__GPS_Guided)
-        KAB_1500Kr___1500kg = (4, Weapons.KAB_1500Kr___1500kg)
-        KAB_1500LG_PR___1500kg = (4, Weapons.KAB_1500LG_PR___1500kg)
-        KAB_1500L___1500kg_Laser_Guided_Bomb = (
+        KAB_500S___500kg_GPS_Guided_Bomb = (4, Weapons.KAB_500S___500kg_GPS_Guided_Bomb)
+        KAB_1500Kr___1500kg_TV_Guided_Bomb = (
             4,
-            Weapons.KAB_1500L___1500kg_Laser_Guided_Bomb,
+            Weapons.KAB_1500Kr___1500kg_TV_Guided_Bomb,
+        )
+        KAB_1500LG_Pr___1500kg_Laser_Guided_Penetrator_Bomb = (
+            4,
+            Weapons.KAB_1500LG_Pr___1500kg_Laser_Guided_Penetrator_Bomb,
         )
         KAB_500LG___500kg_Laser_Guided_Bomb = (
             4,
@@ -684,13 +732,20 @@ class Su_35S(PlaneType):
             4,
             Weapons.RBK_250___42_x_PTAB_2_5M__250kg_CBU_Medium_HEAT_AP,
         )
-        FAB_500_M54___474kg__freefall = (4, Weapons.FAB_500_M54___474kg__freefall)
-        FAB_500M_62___500_kg_GP_Bomb_LD = (4, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
-        FAB_500M62_UMPK__500kg_Glide_Bomb = (
+        FAB_500_M54__Su_35____474kg__freefall = (
             4,
-            Weapons.FAB_500M62_UMPK__500kg_Glide_Bomb,
+            Weapons.FAB_500_M54__Su_35____474kg__freefall,
         )
-        FAB_250_M62___227kg__freefall = (4, Weapons.FAB_250_M62___227kg__freefall)
+        FAB_500M_62___500_kg_GP_Bomb_LD = (4, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
+        FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb = (
+            4,
+            Weapons.FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb,
+        )
+        FAB_250_M62__Su_35____241kg__freefall = (
+            4,
+            Weapons.FAB_250_M62__Su_35____241kg__freefall,
+        )
+        # ERRR {37DCC01E-9E02-432F-B61D-10C166CA2798NV}
         RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP = (
             4,
             Weapons.RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP,
@@ -699,33 +754,17 @@ class Su_35S(PlaneType):
             4,
             Weapons.MBD3_U6_68___6_x_OFAB_250_270___250_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_250___250kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg = (
             4,
-            Weapons.MBD3_U6_68_with_6_x_FAB_250___250kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg,
         )
         MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD = (
             4,
             Weapons.MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_100___100kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg = (
             4,
-            Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
-        )
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            4,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            4,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            4,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
-        Mk_R_37M__AA_13_Axehead____Active_Rdr = (
-            4,
-            RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg,
         )
 
     class Pylon5:
@@ -763,9 +802,18 @@ class Su_35S(PlaneType):
         )
         Kh_31P__AS_17_Krypton____600kg = (5, Weapons.Kh_31P__AS_17_Krypton____600kg)
         Kh_36__AS_23____600kg_Grom_E1 = (5, Weapons.Kh_36__AS_23____600kg_Grom_E1)
-        KH_38MTE__AS_23__IR_Guided = (5, Weapons.KH_38MTE__AS_23__IR_Guided)
-        KH_38MLE__AS_23___Semi_Act_Laser = (5, Weapons.KH_38MLE__AS_23___Semi_Act_Laser)
-        Kh_38MAE__AS_23____500kg = (5, Weapons.Kh_38MAE__AS_23____500kg)
+        Kh_38MTE___500kg__INS___thermal_imaging = (
+            5,
+            Weapons.Kh_38MTE___500kg__INS___thermal_imaging,
+        )
+        Kh_38MLE___500kg__INS___semi_active_laser = (
+            5,
+            Weapons.Kh_38MLE___500kg__INS___semi_active_laser,
+        )
+        Kh_38MAE___500kg__INS___active_radar = (
+            5,
+            Weapons.Kh_38MAE___500kg__INS___active_radar,
+        )
         Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__ = (
             5,
             Weapons.Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__,
@@ -774,16 +822,12 @@ class Su_35S(PlaneType):
             5,
             Weapons.KH_29L__AS_14_Kedge___Semi_Act_Laser,
         )
-        Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__ = (
-            5,
-            Weapons.Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__,
-        )
         KH_29TE__AS_14_Kedge___TV_Guided = (5, Weapons.KH_29TE__AS_14_Kedge___TV_Guided)
         Kh_31A__AS_17_Krypton____610kg = (5, Weapons.Kh_31A__AS_17_Krypton____610kg)
         Kh_31AD__AS_17_Krypton____715kg = (5, Weapons.Kh_31AD__AS_17_Krypton____715kg)
         Kh_31PD__AS_17_Krypton____710kg = (5, Weapons.Kh_31PD__AS_17_Krypton____710kg)
         KAB_500Kr___500kg_TV_Guided_Bomb = (5, Weapons.KAB_500Kr___500kg_TV_Guided_Bomb)
-        KAB_500S___500kg__GPS_Guided = (5, Weapons.KAB_500S___500kg__GPS_Guided)
+        KAB_500S___500kg_GPS_Guided_Bomb = (5, Weapons.KAB_500S___500kg_GPS_Guided_Bomb)
         KAB_500LG___500kg_Laser_Guided_Bomb = (
             5,
             Weapons.KAB_500LG___500kg_Laser_Guided_Bomb,
@@ -805,13 +849,20 @@ class Su_35S(PlaneType):
             5,
             Weapons.RBK_250___42_x_PTAB_2_5M__250kg_CBU_Medium_HEAT_AP,
         )
-        FAB_500_M54___474kg__freefall = (5, Weapons.FAB_500_M54___474kg__freefall)
-        FAB_500M_62___500_kg_GP_Bomb_LD = (5, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
-        FAB_500M62_UMPK__500kg_Glide_Bomb = (
+        FAB_500_M54__Su_35____474kg__freefall = (
             5,
-            Weapons.FAB_500M62_UMPK__500kg_Glide_Bomb,
+            Weapons.FAB_500_M54__Su_35____474kg__freefall,
         )
-        FAB_250_M62___227kg__freefall = (5, Weapons.FAB_250_M62___227kg__freefall)
+        FAB_500M_62___500_kg_GP_Bomb_LD = (5, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
+        FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb = (
+            5,
+            Weapons.FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb,
+        )
+        FAB_250_M62__Su_35____241kg__freefall = (
+            5,
+            Weapons.FAB_250_M62__Su_35____241kg__freefall,
+        )
+        # ERRR {37DCC01E-9E02-432F-B61D-10C166CA2798NV}
         RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP = (
             5,
             Weapons.RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP,
@@ -820,31 +871,13 @@ class Su_35S(PlaneType):
             5,
             Weapons.MBD3_U6_68___6_x_OFAB_250_270___250_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_250___250kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg = (
             5,
-            Weapons.MBD3_U6_68_with_6_x_FAB_250___250kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg,
         )
-        MBD3_U6_68_with_6_x_FAB_100___100kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg = (
             5,
-            Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
-        )
-        APK_9_POD = (5, Weapons.APK_9_POD)
-        L_081_Fantasmagoria_ELINT_pod = (5, Weapons.L_081_Fantasmagoria_ELINT_pod)
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            5,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            5,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            5,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
-        Mk_R_37M__AA_13_Axehead____Active_Rdr = (
-            5,
-            RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg,
         )
 
     class Pylon6:
@@ -883,12 +916,14 @@ class Su_35S(PlaneType):
         R_77M__AA_12_Adder_C__x_2 = (6, Weapons.R_77M__AA_12_Adder_C__x_2)
         R_77_1__AA_12_Adder_B__x_2 = (6, Weapons.R_77_1__AA_12_Adder_B__x_2)
         KAB_500Kr___500kg_TV_Guided_Bomb = (6, Weapons.KAB_500Kr___500kg_TV_Guided_Bomb)
-        KAB_500S___500kg__GPS_Guided = (6, Weapons.KAB_500S___500kg__GPS_Guided)
-        KAB_1500Kr___1500kg = (6, Weapons.KAB_1500Kr___1500kg)
-        KAB_1500LG_PR___1500kg = (6, Weapons.KAB_1500LG_PR___1500kg)
-        KAB_1500L___1500kg_Laser_Guided_Bomb = (
+        KAB_500S___500kg_GPS_Guided_Bomb = (6, Weapons.KAB_500S___500kg_GPS_Guided_Bomb)
+        KAB_1500Kr___1500kg_TV_Guided_Bomb = (
             6,
-            Weapons.KAB_1500L___1500kg_Laser_Guided_Bomb,
+            Weapons.KAB_1500Kr___1500kg_TV_Guided_Bomb,
+        )
+        KAB_1500LG_Pr___1500kg_Laser_Guided_Penetrator_Bomb = (
+            6,
+            Weapons.KAB_1500LG_Pr___1500kg_Laser_Guided_Penetrator_Bomb,
         )
         KMGU_2___96_x_PTAB_2_5KO_Dispenser__CBU__HEAT_AP = (
             6,
@@ -919,17 +954,21 @@ class Su_35S(PlaneType):
             6,
             Weapons.RBK_250___42_x_PTAB_2_5M__250kg_CBU_Medium_HEAT_AP,
         )
-        FAB_500_M54___474kg__freefall = (6, Weapons.FAB_500_M54___474kg__freefall)
+        FAB_500_M54__Su_35____474kg__freefall = (
+            6,
+            Weapons.FAB_500_M54__Su_35____474kg__freefall,
+        )
         FAB_500M_62___500_kg_GP_Bomb_LD = (6, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
-        FAB_500M62_UMPK__500kg_Glide_Bomb = (
+        FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb = (
             6,
-            Weapons.FAB_500M62_UMPK__500kg_Glide_Bomb,
+            Weapons.FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb,
         )
-        FAB_250_M62___227kg__freefall = (6, Weapons.FAB_250_M62___227kg__freefall)
-        RN_244___260kg__Tactic_Nuclear_bomb = (
+        FAB_250_M62__Su_35____241kg__freefall = (
             6,
-            Weapons.RN_244___260kg__Tactic_Nuclear_bomb,
+            Weapons.FAB_250_M62__Su_35____241kg__freefall,
         )
+        # ERRR {37DCC01E-9E02-432F-B61D-10C166CA2798NV}
+        RN_244__Su_35____260kg = (6, Weapons.RN_244__Su_35____260kg)
         RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP = (
             6,
             Weapons.RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP,
@@ -938,13 +977,13 @@ class Su_35S(PlaneType):
             6,
             Weapons.MBD3_U6_68___6_x_OFAB_250_270___250_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_250___250kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg = (
             6,
-            Weapons.MBD3_U6_68_with_6_x_FAB_250___250kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg,
         )
-        MBD3_U6_68_with_6_x_FAB_100___100kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg = (
             6,
-            Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg,
         )
         RBK_500U___126_x_OAB_2_5RT__500kg_CBU_HE_Frag = (
             6,
@@ -953,30 +992,6 @@ class Su_35S(PlaneType):
         RBK_500___268_x_PTAB_1M__500kg_CBU_Light_HEAT_AP = (
             6,
             Weapons.RBK_500___268_x_PTAB_1M__500kg_CBU_Light_HEAT_AP,
-        )
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            6,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            6,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B__x_2 = (
-            6,
-            RMP.Mk_R_77_1__AA_12_Adder_B__x_2,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            6,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C__x_2 = (
-            6,
-            RMP.Mk_R_77M__AA_12_Adder_C__x_2,
-        )
-        Mk_R_37M__AA_13_Axehead____Active_Rdr = (
-            6,
-            RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
         )
 
     class Pylon7:
@@ -1013,8 +1028,9 @@ class Su_35S(PlaneType):
             Weapons.R_37M__AA_13_Axehead____Active_Rdr,
         )
         R_77M__AA_12_Adder_C__x_2 = (7, Weapons.R_77M__AA_12_Adder_C__x_2)
+        R_77_1__AA_12_Adder_B__x_2 = (7, Weapons.R_77_1__AA_12_Adder_B__x_2)
         KAB_500Kr___500kg_TV_Guided_Bomb = (7, Weapons.KAB_500Kr___500kg_TV_Guided_Bomb)
-        KAB_500S___500kg__GPS_Guided = (7, Weapons.KAB_500S___500kg__GPS_Guided)
+        KAB_500S___500kg_GPS_Guided_Bomb = (7, Weapons.KAB_500S___500kg_GPS_Guided_Bomb)
         KMGU_2___96_x_PTAB_2_5KO_Dispenser__CBU__HEAT_AP = (
             7,
             Weapons.KMGU_2___96_x_PTAB_2_5KO_Dispenser__CBU__HEAT_AP,
@@ -1036,13 +1052,20 @@ class Su_35S(PlaneType):
             7,
             Weapons.RBK_250___42_x_PTAB_2_5M__250kg_CBU_Medium_HEAT_AP,
         )
-        FAB_500_M54___474kg__freefall = (7, Weapons.FAB_500_M54___474kg__freefall)
-        FAB_500M_62___500_kg_GP_Bomb_LD = (7, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
-        FAB_500M62_UMPK__500kg_Glide_Bomb = (
+        FAB_500_M54__Su_35____474kg__freefall = (
             7,
-            Weapons.FAB_500M62_UMPK__500kg_Glide_Bomb,
+            Weapons.FAB_500_M54__Su_35____474kg__freefall,
         )
-        FAB_250_M62___227kg__freefall = (7, Weapons.FAB_250_M62___227kg__freefall)
+        FAB_500M_62___500_kg_GP_Bomb_LD = (7, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
+        FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb = (
+            7,
+            Weapons.FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb,
+        )
+        FAB_250_M62__Su_35____241kg__freefall = (
+            7,
+            Weapons.FAB_250_M62__Su_35____241kg__freefall,
+        )
+        # ERRR {37DCC01E-9E02-432F-B61D-10C166CA2798NV}
         RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP = (
             7,
             Weapons.RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP,
@@ -1059,13 +1082,13 @@ class Su_35S(PlaneType):
             7,
             Weapons.MBD3_U6_68___6_x_OFAB_250_270___250_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_250___250kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg = (
             7,
-            Weapons.MBD3_U6_68_with_6_x_FAB_250___250kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg,
         )
-        MBD3_U6_68_with_6_x_FAB_100___100kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg = (
             7,
-            Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg,
         )
         Smoke_Generator___red = (7, Weapons.Smoke_Generator___red)
         Smoke_Generator___green = (7, Weapons.Smoke_Generator___green)
@@ -1081,30 +1104,6 @@ class Su_35S(PlaneType):
         RBK_500___268_x_PTAB_1M__500kg_CBU_Light_HEAT_AP = (
             7,
             Weapons.RBK_500___268_x_PTAB_1M__500kg_CBU_Light_HEAT_AP,
-        )
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            7,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            7,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B__x_2 = (
-            7,
-            RMP.Mk_R_77_1__AA_12_Adder_B__x_2,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            7,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C__x_2 = (
-            7,
-            RMP.Mk_R_77M__AA_12_Adder_C__x_2,
-        )
-        Mk_R_37M__AA_13_Axehead____Active_Rdr = (
-            7,
-            RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
         )
 
     class Pylon8:
@@ -1142,9 +1141,18 @@ class Su_35S(PlaneType):
         )
         Kh_31P__AS_17_Krypton____600kg = (8, Weapons.Kh_31P__AS_17_Krypton____600kg)
         Kh_36__AS_23____600kg_Grom_E1 = (8, Weapons.Kh_36__AS_23____600kg_Grom_E1)
-        KH_38MTE__AS_23__IR_Guided = (8, Weapons.KH_38MTE__AS_23__IR_Guided)
-        KH_38MLE__AS_23___Semi_Act_Laser = (8, Weapons.KH_38MLE__AS_23___Semi_Act_Laser)
-        Kh_38MAE__AS_23____500kg = (8, Weapons.Kh_38MAE__AS_23____500kg)
+        Kh_38MTE___500kg__INS___thermal_imaging = (
+            8,
+            Weapons.Kh_38MTE___500kg__INS___thermal_imaging,
+        )
+        Kh_38MLE___500kg__INS___semi_active_laser = (
+            8,
+            Weapons.Kh_38MLE___500kg__INS___semi_active_laser,
+        )
+        Kh_38MAE___500kg__INS___active_radar = (
+            8,
+            Weapons.Kh_38MAE___500kg__INS___active_radar,
+        )
         Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__ = (
             8,
             Weapons.Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__,
@@ -1153,16 +1161,12 @@ class Su_35S(PlaneType):
             8,
             Weapons.KH_29L__AS_14_Kedge___Semi_Act_Laser,
         )
-        Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__ = (
-            8,
-            Weapons.Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__,
-        )
         KH_29TE__AS_14_Kedge___TV_Guided = (8, Weapons.KH_29TE__AS_14_Kedge___TV_Guided)
         Kh_31A__AS_17_Krypton____610kg = (8, Weapons.Kh_31A__AS_17_Krypton____610kg)
         Kh_31AD__AS_17_Krypton____715kg = (8, Weapons.Kh_31AD__AS_17_Krypton____715kg)
         Kh_31PD__AS_17_Krypton____710kg = (8, Weapons.Kh_31PD__AS_17_Krypton____710kg)
         KAB_500Kr___500kg_TV_Guided_Bomb = (8, Weapons.KAB_500Kr___500kg_TV_Guided_Bomb)
-        KAB_500S___500kg__GPS_Guided = (8, Weapons.KAB_500S___500kg__GPS_Guided)
+        KAB_500S___500kg_GPS_Guided_Bomb = (8, Weapons.KAB_500S___500kg_GPS_Guided_Bomb)
         KAB_500LG___500kg_Laser_Guided_Bomb = (
             8,
             Weapons.KAB_500LG___500kg_Laser_Guided_Bomb,
@@ -1184,13 +1188,20 @@ class Su_35S(PlaneType):
             8,
             Weapons.RBK_250___42_x_PTAB_2_5M__250kg_CBU_Medium_HEAT_AP,
         )
-        FAB_500_M54___474kg__freefall = (8, Weapons.FAB_500_M54___474kg__freefall)
-        FAB_500M_62___500_kg_GP_Bomb_LD = (8, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
-        FAB_500M62_UMPK__500kg_Glide_Bomb = (
+        FAB_500_M54__Su_35____474kg__freefall = (
             8,
-            Weapons.FAB_500M62_UMPK__500kg_Glide_Bomb,
+            Weapons.FAB_500_M54__Su_35____474kg__freefall,
         )
-        FAB_250_M62___227kg__freefall = (8, Weapons.FAB_250_M62___227kg__freefall)
+        FAB_500M_62___500_kg_GP_Bomb_LD = (8, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
+        FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb = (
+            8,
+            Weapons.FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb,
+        )
+        FAB_250_M62__Su_35____241kg__freefall = (
+            8,
+            Weapons.FAB_250_M62__Su_35____241kg__freefall,
+        )
+        # ERRR {37DCC01E-9E02-432F-B61D-10C166CA2798NV}
         RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP = (
             8,
             Weapons.RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP,
@@ -1199,31 +1210,15 @@ class Su_35S(PlaneType):
             8,
             Weapons.MBD3_U6_68___6_x_OFAB_250_270___250_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_250___250kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg = (
             8,
-            Weapons.MBD3_U6_68_with_6_x_FAB_250___250kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg,
         )
-        MBD3_U6_68_with_6_x_FAB_100___100kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg = (
             8,
-            Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg,
         )
         T220_FLIR_LDT_POD = (8, Weapons.T220_FLIR_LDT_POD)
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            8,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            8,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            8,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
-        Mk_R_37M__AA_13_Axehead____Active_Rdr = (
-            8,
-            RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
-        )
 
     class Pylon9:
         R_27R1__AA_10_Alamo_A____Semi_Act_Rdr = (
@@ -1260,9 +1255,18 @@ class Su_35S(PlaneType):
         )
         Kh_31P__AS_17_Krypton____600kg = (9, Weapons.Kh_31P__AS_17_Krypton____600kg)
         Kh_36__AS_23____600kg_Grom_E1 = (9, Weapons.Kh_36__AS_23____600kg_Grom_E1)
-        KH_38MTE__AS_23__IR_Guided = (9, Weapons.KH_38MTE__AS_23__IR_Guided)
-        KH_38MLE__AS_23___Semi_Act_Laser = (9, Weapons.KH_38MLE__AS_23___Semi_Act_Laser)
-        Kh_38MAE__AS_23____500kg = (9, Weapons.Kh_38MAE__AS_23____500kg)
+        Kh_38MTE___500kg__INS___thermal_imaging = (
+            9,
+            Weapons.Kh_38MTE___500kg__INS___thermal_imaging,
+        )
+        Kh_38MLE___500kg__INS___semi_active_laser = (
+            9,
+            Weapons.Kh_38MLE___500kg__INS___semi_active_laser,
+        )
+        Kh_38MAE___500kg__INS___active_radar = (
+            9,
+            Weapons.Kh_38MAE___500kg__INS___active_radar,
+        )
         Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__ = (
             9,
             Weapons.Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__,
@@ -1271,29 +1275,24 @@ class Su_35S(PlaneType):
             9,
             Weapons.KH_29L__AS_14_Kedge___Semi_Act_Laser,
         )
-        Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__ = (
-            9,
-            Weapons.Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__,
-        )
         KH_29TE__AS_14_Kedge___TV_Guided = (9, Weapons.KH_29TE__AS_14_Kedge___TV_Guided)
-        Kh_59M__AS_18_Kazoo____930kg__ASM__IN = (
-            9,
-            Weapons.Kh_59M__AS_18_Kazoo____930kg__ASM__IN,
-        )
+        Kh_59M__Su_35____930kg = (9, Weapons.Kh_59M__Su_35____930kg)
         Kh_59MK__AS_18_Kazoo____930kg = (9, Weapons.Kh_59MK__AS_18_Kazoo____930kg)
         Kh_31A__AS_17_Krypton____610kg = (9, Weapons.Kh_31A__AS_17_Krypton____610kg)
         Kh_35__AS_20_Kayak____520kg = (9, Weapons.Kh_35__AS_20_Kayak____520kg)
         Kh_35UE__AS_20_Kayak____520kg = (9, Weapons.Kh_35UE__AS_20_Kayak____520kg)
         Kh_31AD__AS_17_Krypton____715kg = (9, Weapons.Kh_31AD__AS_17_Krypton____715kg)
         Kh_31PD__AS_17_Krypton____710kg = (9, Weapons.Kh_31PD__AS_17_Krypton____710kg)
-        Kh_59MK2__AS_22_Kazoo____700kg = (9, Weapons.Kh_59MK2__AS_22_Kazoo____700kg)
+        Kh_59MK2__Su_35____700kg = (9, Weapons.Kh_59MK2__Su_35____700kg)
         KAB_500Kr___500kg_TV_Guided_Bomb = (9, Weapons.KAB_500Kr___500kg_TV_Guided_Bomb)
-        KAB_500S___500kg__GPS_Guided = (9, Weapons.KAB_500S___500kg__GPS_Guided)
-        KAB_1500Kr___1500kg = (9, Weapons.KAB_1500Kr___1500kg)
-        KAB_1500LG_PR___1500kg = (9, Weapons.KAB_1500LG_PR___1500kg)
-        KAB_1500L___1500kg_Laser_Guided_Bomb = (
+        KAB_500S___500kg_GPS_Guided_Bomb = (9, Weapons.KAB_500S___500kg_GPS_Guided_Bomb)
+        KAB_1500Kr___1500kg_TV_Guided_Bomb = (
             9,
-            Weapons.KAB_1500L___1500kg_Laser_Guided_Bomb,
+            Weapons.KAB_1500Kr___1500kg_TV_Guided_Bomb,
+        )
+        KAB_1500LG_Pr___1500kg_Laser_Guided_Penetrator_Bomb = (
+            9,
+            Weapons.KAB_1500LG_Pr___1500kg_Laser_Guided_Penetrator_Bomb,
         )
         KAB_500LG___500kg_Laser_Guided_Bomb = (
             9,
@@ -1324,13 +1323,21 @@ class Su_35S(PlaneType):
             9,
             Weapons.RBK_250___42_x_PTAB_2_5M__250kg_CBU_Medium_HEAT_AP,
         )
-        FAB_500_M54___474kg__freefall = (9, Weapons.FAB_500_M54___474kg__freefall)
-        FAB_500M_62___500_kg_GP_Bomb_LD = (9, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
-        FAB_500M62_UMPK__500kg_Glide_Bomb = (
+        FAB_500_M54__Su_35____474kg__freefall = (
             9,
-            Weapons.FAB_500M62_UMPK__500kg_Glide_Bomb,
+            Weapons.FAB_500_M54__Su_35____474kg__freefall,
         )
-        FAB_250_M62___227kg__freefall = (9, Weapons.FAB_250_M62___227kg__freefall)
+        FAB_500M_62___500_kg_GP_Bomb_LD = (9, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
+        FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb = (
+            9,
+            Weapons.FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb,
+        )
+        # ERRR {DIS_UMPK_FAB_5002}
+        FAB_250_M62__Su_35____241kg__freefall = (
+            9,
+            Weapons.FAB_250_M62__Su_35____241kg__freefall,
+        )
+        # ERRR {37DCC01E-9E02-432F-B61D-10C166CA2798NV}
         RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP = (
             9,
             Weapons.RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP,
@@ -1339,33 +1346,17 @@ class Su_35S(PlaneType):
             9,
             Weapons.MBD3_U6_68___6_x_OFAB_250_270___250_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_250___250kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg = (
             9,
-            Weapons.MBD3_U6_68_with_6_x_FAB_250___250kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg,
         )
         MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD = (
             9,
             Weapons.MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_100___100kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg = (
             9,
-            Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
-        )
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            9,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            9,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            9,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
-        Mk_R_37M__AA_13_Axehead____Active_Rdr = (
-            9,
-            RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg,
         )
 
     class Pylon10:
@@ -1432,12 +1423,18 @@ class Su_35S(PlaneType):
         )
         Kh_31P__AS_17_Krypton____600kg = (10, Weapons.Kh_31P__AS_17_Krypton____600kg)
         Kh_36__AS_23____600kg_Grom_E1 = (10, Weapons.Kh_36__AS_23____600kg_Grom_E1)
-        KH_38MTE__AS_23__IR_Guided = (10, Weapons.KH_38MTE__AS_23__IR_Guided)
-        KH_38MLE__AS_23___Semi_Act_Laser = (
+        Kh_38MTE___500kg__INS___thermal_imaging = (
             10,
-            Weapons.KH_38MLE__AS_23___Semi_Act_Laser,
+            Weapons.Kh_38MTE___500kg__INS___thermal_imaging,
         )
-        Kh_38MAE__AS_23____500kg = (10, Weapons.Kh_38MAE__AS_23____500kg)
+        Kh_38MLE___500kg__INS___semi_active_laser = (
+            10,
+            Weapons.Kh_38MLE___500kg__INS___semi_active_laser,
+        )
+        Kh_38MAE___500kg__INS___active_radar = (
+            10,
+            Weapons.Kh_38MAE___500kg__INS___active_radar,
+        )
         Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__ = (
             10,
             Weapons.Kh_29T__AS_14_Kedge____670kg__ASM__TV_Guided__,
@@ -1446,30 +1443,27 @@ class Su_35S(PlaneType):
             10,
             Weapons.KH_29L__AS_14_Kedge___Semi_Act_Laser,
         )
-        Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__ = (
-            10,
-            Weapons.Kh_29L__AS_14_Kedge____657kg__ASM__Semi_Act_Laser__,
-        )
         KH_29TE__AS_14_Kedge___TV_Guided = (
             10,
             Weapons.KH_29TE__AS_14_Kedge___TV_Guided,
         )
-        Kh_59M__AS_18_Kazoo____930kg__ASM__IN = (
-            10,
-            Weapons.Kh_59M__AS_18_Kazoo____930kg__ASM__IN,
-        )
+        AGM_65H_TV_Guided_Missile = (10, Weapons.AGM_65H_TV_Guided_Missile)
+        Kh_59M__Su_35____930kg = (10, Weapons.Kh_59M__Su_35____930kg)
         Kh_59MK__AS_18_Kazoo____930kg = (10, Weapons.Kh_59MK__AS_18_Kazoo____930kg)
         Kh_31A__AS_17_Krypton____610kg = (10, Weapons.Kh_31A__AS_17_Krypton____610kg)
         Kh_35__AS_20_Kayak____520kg = (10, Weapons.Kh_35__AS_20_Kayak____520kg)
         Kh_35UE__AS_20_Kayak____520kg = (10, Weapons.Kh_35UE__AS_20_Kayak____520kg)
         Kh_31AD__AS_17_Krypton____715kg = (10, Weapons.Kh_31AD__AS_17_Krypton____715kg)
         Kh_31PD__AS_17_Krypton____710kg = (10, Weapons.Kh_31PD__AS_17_Krypton____710kg)
-        Kh_59MK2__AS_22_Kazoo____700kg = (10, Weapons.Kh_59MK2__AS_22_Kazoo____700kg)
+        Kh_59MK2__Su_35____700kg = (10, Weapons.Kh_59MK2__Su_35____700kg)
         KAB_500Kr___500kg_TV_Guided_Bomb = (
             10,
             Weapons.KAB_500Kr___500kg_TV_Guided_Bomb,
         )
-        KAB_500S___500kg__GPS_Guided = (10, Weapons.KAB_500S___500kg__GPS_Guided)
+        KAB_500S___500kg_GPS_Guided_Bomb = (
+            10,
+            Weapons.KAB_500S___500kg_GPS_Guided_Bomb,
+        )
         KAB_500LG___500kg_Laser_Guided_Bomb = (
             10,
             Weapons.KAB_500LG___500kg_Laser_Guided_Bomb,
@@ -1499,13 +1493,20 @@ class Su_35S(PlaneType):
             10,
             Weapons.RBK_250___42_x_PTAB_2_5M__250kg_CBU_Medium_HEAT_AP,
         )
-        FAB_500_M54___474kg__freefall = (10, Weapons.FAB_500_M54___474kg__freefall)
-        FAB_500M_62___500_kg_GP_Bomb_LD = (10, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
-        FAB_500M62_UMPK__500kg_Glide_Bomb = (
+        FAB_500_M54__Su_35____474kg__freefall = (
             10,
-            Weapons.FAB_500M62_UMPK__500kg_Glide_Bomb,
+            Weapons.FAB_500_M54__Su_35____474kg__freefall,
         )
-        FAB_250_M62___227kg__freefall = (10, Weapons.FAB_250_M62___227kg__freefall)
+        FAB_500M_62___500_kg_GP_Bomb_LD = (10, Weapons.FAB_500M_62___500_kg_GP_Bomb_LD)
+        FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb = (
+            10,
+            Weapons.FAB_500M62_UMPK__Su_35___500kg_Glide_Bomb,
+        )
+        FAB_250_M62__Su_35____241kg__freefall = (
+            10,
+            Weapons.FAB_250_M62__Su_35____241kg__freefall,
+        )
+        # ERRR {37DCC01E-9E02-432F-B61D-10C166CA2798NV}
         RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP = (
             10,
             Weapons.RBK_500_255___30_x_PTAB_10_5__500kg_CBU_Heavy_HEAT_AP,
@@ -1514,17 +1515,17 @@ class Su_35S(PlaneType):
             10,
             Weapons.MBD3_U6_68___6_x_OFAB_250_270___250_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_250___250kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg = (
             10,
-            Weapons.MBD3_U6_68_with_6_x_FAB_250___250kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_250___250kg,
         )
         MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD = (
             10,
             Weapons.MBD3_U6_68___6_x_OFAB_100_120___100_kg_GP_Bomb_LD,
         )
-        MBD3_U6_68_with_6_x_FAB_100___100kg = (
+        MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg = (
             10,
-            Weapons.MBD3_U6_68_with_6_x_FAB_100___100kg,
+            Weapons.MBD3_U6_68__Su_35__with_6_x_FAB_100___100kg,
         )
         _2_x_B_13L___5_x_UnGd_Rkts__122_mm_S_13OF_Blast_Fragmentation = (
             10,
@@ -1543,22 +1544,6 @@ class Su_35S(PlaneType):
             Weapons._2_x_B_8M1___20_x_UnGd_Rkts__80_mm_S_8OFP2_MPP,
         )
         _2_x_S_25 = (10, Weapons._2_x_S_25)
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            10,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            10,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            10,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
-        Mk_R_37M__AA_13_Axehead____Active_Rdr = (
-            10,
-            RMP.Mk_R_37M__AA_13_Axehead____Active_Rdr,
-        )
 
     class Pylon11:
         R_73__AA_11_Archer____Infra_Red = (11, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -1593,18 +1578,6 @@ class Su_35S(PlaneType):
         Smoke_Generator___yellow = (11, Weapons.Smoke_Generator___yellow)
         Smoke_Generator___orange = (11, Weapons.Smoke_Generator___orange)
         Smoke_Generator___Black = (11, Weapons.Smoke_Generator___Black)
-        Mk_R_77__AA_12_Adder_Early____Active_Rdr = (
-            11,
-            RMP.Mk_R_77__AA_12_Adder_Early____Active_Rdr,
-        )
-        Mk_R_77_1__AA_12_Adder_B____Active_Rdr = (
-            11,
-            RMP.Mk_R_77_1__AA_12_Adder_B____Active_Rdr,
-        )
-        Mk_R_77M__AA_12_Adder_C____Active_Rdr = (
-            11,
-            RMP.Mk_R_77M__AA_12_Adder_C____Active_Rdr,
-        )
 
     class Pylon12:
         R_73__AA_11_Archer____Infra_Red = (12, Weapons.R_73__AA_11_Archer____Infra_Red)
@@ -1616,11 +1589,12 @@ class Su_35S(PlaneType):
             12,
             Weapons.R_74M__AA_11_Archer_M____Infra_Red,
         )
+        L265_ECM_Pod__Left_ = (12, Weapons.L265_ECM_Pod__Left_)
+        L005_Sorbtsiya_ECM_pod__right_ = (12, Weapons.L005_Sorbtsiya_ECM_pod__right_)
         R_74M2__AA_11_Archer_M2____Infra_Red = (
             12,
             Weapons.R_74M2__AA_11_Archer_M2____Infra_Red,
         )
-        L_081_Fantasmagoria_ELINT_pod = (12, Weapons.L_081_Fantasmagoria_ELINT_pod)
         Smoke_Generator___red = (12, Weapons.Smoke_Generator___red)
         Smoke_Generator___green = (12, Weapons.Smoke_Generator___green)
         Smoke_Generator___blue = (12, Weapons.Smoke_Generator___blue)

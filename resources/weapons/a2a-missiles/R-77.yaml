@@ -1,7 +1,9 @@
 name: R-77
+type: AAM_RADAR
 year: 2002
 fallback: R-27ER
 clsids:
+  - "Herc_Ammo_R77_missiles"   # Ammo R-77*24 [9240lb]
   - "{B4C01D60-A8A3-4237-BD72-CA7655BC0FE9}"   # R-77 (AA-12 Adder) - Active Rdr
   - "{B4C01D60-A8A3-4237-BD72-CA7655BC0FEC}"   # R-77 (AA-12 Adder) - Active Rdr
   - "{SU30_R77}"   # R-77 (AA-12 Adder Early) - Active Rdr

@@ -1,5 +1,14 @@
 name: 2xAIM-120C
+type: AAM_RADAR
 year: 1996
 fallback: 2xAIM-120B
 clsids:
   - "LAU-115_2*LAU-127_AIM-120C"
+  - "{AMBER_2xAIM120C5}"   # AMBER 2x AIM-120C-5 AMRAAM - Active Radar AAM (F-15EX)
+  - "{AMBER_2xAIM120C7}"   # AMBER 2x AIM-120C-7 AMRAAM - Active Radar AAM (F-15EX)
+  - "{AMBER_2xAIM120C8}"   # AMBER 2x AIM-120C-8 AMRAAM - Active Radar AAM (F-15EX)
+  - "{F15EX_2xAIM-120C-5}"   # 2x AIM-120C-5 AMRAAM - Active Radar AAM (Outer Rail) (F-15EX)
+  - "{F15EX_2xAIM-120C-7}"   # 2x AIM-120C-7 AMRAAM - Active Radar AAM (Outer Rail) (F-15EX)
+  - "{F15EX_2xAIM-120C-8}"   # 2x AIM-120C-8 AMRAAM - Active Radar AAM (Outer Rail) (F-15EX)
+  - "{F15EX_LAU_115_2xAIM-120C-5}"   # LAU-115 with 2 x LAU-127 AIM-120C-5 AMRAAM - Active Radar AAM (F-15EX)
+  - "{F15EX_LAU_115_2xAIM-120C-8}"   # LAU-115 with 2 x LAU-127 AIM-120C-8 AMRAAM - Active Radar AAM (F-15EX)
