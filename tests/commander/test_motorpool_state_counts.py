@@ -84,6 +84,7 @@ def test_preconditions_capture_state_count_and_size_flights_from_it(
     tgo = _motorpool_target(8)
     state = SimpleNamespace(
         motorpool_targets={tgo: 3},
+        can_plan_package=lambda: True,
         detecting_air_defenses=[],
         threatening_air_defenses=[],
         enemy_air_defenses=[],
@@ -96,6 +97,7 @@ def test_preconditions_capture_state_count_and_size_flights_from_it(
             settings=SimpleNamespace(
                 auto_ato_player_missions_asap=False,
                 default_start_type=None,
+                autoplan_scale_escorts_to_air_threat=True,
             ),
             game_db=SimpleNamespace(flights=SimpleNamespace()),
             theater=None,

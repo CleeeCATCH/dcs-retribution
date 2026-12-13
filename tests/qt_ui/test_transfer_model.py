@@ -61,6 +61,7 @@ def _seed_icons(app: QApplication) -> Any:
     for key in [
         "Generator",
         "Cheat",
+        "Ordnance",
         "Plugins",
         "PluginsOptions",
         "Settings",

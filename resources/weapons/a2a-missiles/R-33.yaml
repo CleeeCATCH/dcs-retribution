@@ -1,4 +1,5 @@
 name: R-33 (AA-9 Amos)
+type: AAM_RADAR
 year: 1981
 fallback: R-77
 clsids:

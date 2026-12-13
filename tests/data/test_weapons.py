@@ -46,7 +46,7 @@ def test_load_game_with_legacy_weapon_type(
     save = cast(Optional[SimpleNamespace], persistency.load_game(str(path)))
 
     assert save is not None
-    assert save.missile.type is WeaponType.UNKNOWN
+    assert save.missile.type is WeaponType.AAM_IR
     assert save.missile.introduction_year == 2003
     assert save.known_type is WeaponType.TGP
 
