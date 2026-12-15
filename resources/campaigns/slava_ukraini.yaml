@@ -5,7 +5,8 @@ authors: Starfire
 recommended_player_faction: Ukraine 2020
 recommended_enemy_faction: Redfor (Russia) 2020
 description:
-  <p><strong>This campaign is intended to be run with Currenthill's Ukraine and Russia Asset Packs installed.</strong></p>
+  <p><strong>This campaign is intended to be run with CurrentHill's Ukraine and Russia Asset Packs and the standalone Su-35S mod installed.</strong></p>
+  <p>For a game without the Su-35S mod, clear its checkbox to use the stock Su-27 instead.</p>
   <p>After years of brutal fighting, Ukraine has achieved the unthinkable - Crimea has been liberated. Now, the tide of war has turned, 
   and Kyiv has set its sights on destroying the Iskander missile launchers in Southern Russia that continue to threaten its territory. 
   Southern Russia's remaining air defences will need to be dismantled before this goal can be achieved. High priority secondary targets include 
@@ -18,6 +19,7 @@ version: "10.9"
 settings:
   ukrainemilitaryassetspack: true
   russianmilitaryassetspack: true
+  su35s_flanker_m: true
   squadron_start_full: true
 squadrons:
   #Anapa-Vityazevo
@@ -28,8 +30,8 @@ squadrons:
         - "[CH] MiG-29MU2"
         - MIG-29-FULCRUM
       size: 12
-    - primary: Escort
-      secondary: any
+    - primary: BARCAP
+      secondary: air-to-air
       aircraft:
         - "[CH] Su-27P1M"
         - Su-27 Flanker-B
@@ -57,11 +59,16 @@ squadrons:
       aircraft:
         - F-16CM Fighting Falcon (Block 50)
       size: 12
-    - primary: BARCAP
-      secondary: any
+    - primary: Escort
+      secondary: air-to-air
       aircraft:
         - Mirage 2000C
       size: 12
+    - primary: Transport
+      secondary: [Air Assault]
+      aircraft:
+        - Mi-8MTV2 Hip
+      size: 4
   #Maykop-Khanskaya
   16:
     - primary: Air Assault
@@ -92,8 +99,9 @@ squadrons:
         - IL-78M
       size: 2
     - primary: Escort
-      secondary: air-to-air
+      secondary: any
       aircraft:
+        - Su-35S Flanker-M
         - Su-27 Flanker-B
       size: 12
     - primary: DEAD
@@ -112,8 +120,10 @@ squadrons:
       aircraft:
         - Tu-95MS Bear-H
       size: 12
-    - primary: BARCAP
-      secondary: any
+    - primary: Intercept
+      secondary: air-to-air
       aircraft:
+        - MiG-31BM Foxhound
+        - MiG-31 Foxhound
         - MIG-29-FULCRUM
       size: 12

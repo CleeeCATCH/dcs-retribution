@@ -164,6 +164,8 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.registerField("high_digit_sams", self.high_digit_sams)
         self.swedishmilitaryassetspack = QtWidgets.QCheckBox()
         self.registerField("swedishmilitaryassetspack", self.swedishmilitaryassetspack)
+        self.cca_assets = QtWidgets.QCheckBox()
+        self.registerField("cca_assets", self.cca_assets)
         self.coldwarassets = QtWidgets.QCheckBox()
         self.registerField("coldwarassets", self.coldwarassets)
         self.SWPack = QtWidgets.QCheckBox()
@@ -198,7 +200,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.registerField("f111c", self.f111c)
 
         modHelpText = QtWidgets.QLabel(
-            "<p>Select the mods you have installed. If your chosen factions support them, you'll be able to use these mods in your campaign.</p>"
+            "<p>Select the mods you have installed. If your chosen factions support them, you'll be able to use these mods in your campaign.</p><p>Su-30 Flanker-H and Su-35S Flanker-M need Codename Community Assets: their custom stores come from that pack, and they are not used if it is unticked.</p>"
         )
         modHelpText.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -210,6 +212,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
             ("A-6A Intruder (v2.7.5.01)", self.a6a_intruder),
             ("A-7E Corsair II", self.a7e_corsair2),
             ("C-130J-30 Super Hercules (v6.8.2)", self.hercules),
+            ("Codename Community Assets (v1.2, Su-30/Su-35 weapons)", self.cca_assets),
             ("Cold War Assets mod (v1.2)", self.coldwarassets),
             (
                 "CurrentHill Chinese Military Assets pack (1.1.4)",
@@ -267,7 +270,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
             ("High Digit SAMs (v1.4.0)", self.high_digit_sams),
             ("IDF Assets Pack (v1.1 by IDF Mods Project)", self.irondome),
             ("JAS 39 Gripen (v1.8.5-beta)", self.jas39_gripen),
-            ("MiG-31BM (v2.62)", self.mig31bm_foxhound),
+            ("MiG-31BM & K (v1.1.4 + FC3 Fix, CCA)", self.mig31bm_foxhound),
             ("Military Aircraft Mod (v1.7.2 - AI Only)", self.mam),
             ("Mirage III (v2.5.7.01)", self.mirage_3),
             ("OH-6 Cayuse (v1.7)", self.oh_6),
@@ -277,7 +280,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
             ("Spanish Naval Assets pack (desdemicabina 3.2.0)", self.spanishnavypack),
             ("Star Wars Modpack 2.54+", self.SWPack),
             ("Su-15 Flagon (v1.0)", self.su15_flagon),
-            ("Su-30 Flanker-H (v2.8.04b + CWS 3.72)", self.su30_flanker_h),
+            ("Su-30 Flanker-H (v2.8.07b)", self.su30_flanker_h),
             ("Su-35S Flanker-M (v2.0.51b)", self.su35s_flanker_m),
             ("Su-57 Felon (build-04)", self.su57_felon),
             ("Super Étendard (v2.5.5)", self.super_etendard),
@@ -349,6 +352,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.mirage_3.setChecked(s.get("mirage_3", False))
         self.super_etendard.setChecked(s.get("super_etendard", False))
         self.su30_flanker_h.setChecked(s.get("su30_flanker_h", False))
+        self.su35s_flanker_m.setChecked(s.get("su35s_flanker_m", False))
         self.su57_felon.setChecked(s.get("su57_felon", False))
         self.ov10a_bronco.setChecked(s.get("ov10a_bronco", False))
         self.frenchpack.setChecked(s.get("frenchpack", False))
@@ -377,3 +381,4 @@ class GeneratorOptions(QtWidgets.QWizardPage):
         self.oh_6.setChecked(s.get("oh_6", False))
         self.oh_6_vietnamassetpack.setChecked(s.get("oh_6_vietnamassetpack", False))
         self.mam.setChecked(s.get("mam", False))
+        self.cca_assets.setChecked(s.get("cca_assets", False))

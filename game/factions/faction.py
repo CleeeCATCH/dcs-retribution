@@ -526,12 +526,16 @@ class Faction:
         if not mod_settings.su15_flagon:
             self.remove_aircraft("Su_15")
             self.remove_aircraft("Su_15TM")
-        if not mod_settings.su30_flanker_h:
+        # The Su-30 and Su-35S Flanker mods take their custom stores from the
+        # Codename Community Assets pack: Su-30_EFM 2.8.07b dropped its own
+        # Weapons folder. Without CCA those aircraft would be planned with
+        # payloads DCS cannot load, so they are only used when it is selected too.
+        if not (mod_settings.su30_flanker_h and mod_settings.cca_assets):
             self.remove_aircraft("Su-30MKA")
             self.remove_aircraft("Su-30MKI")
             self.remove_aircraft("Su-30MKM")
             self.remove_aircraft("Su-30SM")
-        if not mod_settings.su35s_flanker_m:
+        if not (mod_settings.su35s_flanker_m and mod_settings.cca_assets):
             self.remove_aircraft("Su-35S")
         if not mod_settings.su57_felon:
             self.remove_aircraft("Su-57")
@@ -988,9 +992,10 @@ class Faction:
         # CLP E7a Wedgetail Mod
         if not mod_settings.e7a_wedgetail:
             self.remove_aircraft("CLP_E7a")
-        # MiG-31BM
+        # MiG-31BM & MiG-31K
         if not mod_settings.mig31bm_foxhound:
             self.remove_aircraft("MiG-31BM")
+            self.remove_aircraft("MiG-31K")
         # Mlitary Aircraft Mod 1.7.1
         if not mod_settings.mam:
             self.remove_aircraft("A400M_Atlas")

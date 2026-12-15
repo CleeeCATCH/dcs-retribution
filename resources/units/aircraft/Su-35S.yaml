@@ -26,6 +26,7 @@ radios:
   inter_flight: R-800
 tasks:
   Anti-ship: 200
+  BAI: 650
   BARCAP: 700
   CAS: 700
   DEAD: 520

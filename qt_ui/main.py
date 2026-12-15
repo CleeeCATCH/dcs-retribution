@@ -3,6 +3,7 @@ import logging
 import ntpath
 import sys
 import tempfile
+from dataclasses import fields
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -320,37 +321,14 @@ def create_game(
             no_enemy_navy=False,
             tgo_config=campaign.load_ground_forces_config(),
             carrier_config=campaign.load_carrier_config(),
+            squadrons_start_full=use_new_squadron_rules,
         ),
         ModSettings(
-            a4_skyhawk=False,
-            a6a_intruder=False,
-            a7e_corsair2=False,
-            ea6b_prowler=False,
-            e7a_wedgetail=False,
-            fa_18efg=False,
-            fa18ef_tanker=False,
-            f4bc_phantom=False,
-            f9f_panther=False,
-            f22_raptor=False,
-            f22_efm=False,
-            f15ex=False,
-            f84g_thunderjet=False,
-            f100_supersabre=False,
-            f104_starfighter=False,
-            f105_thunderchief=False,
-            hercules=False,
-            oh_6=False,
-            oh_6_vietnamassetpack=False,
-            uh_60l=False,
-            jas39_gripen=False,
-            sk_60=False,
-            su15_flagon=False,
-            su30_flanker_h=False,
-            su35s_flanker_m=False,
-            su57_felon=False,
-            coldwarassets=False,
-            frenchpack=False,
-            high_digit_sams=False,
+            **{
+                option.name: campaign.settings[option.name]
+                for option in fields(ModSettings)
+                if option.name in campaign.settings
+            }
         ),
     )
     game = generator.generate()

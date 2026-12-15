@@ -42,7 +42,7 @@ def _state(packages_remaining: Optional[int]) -> TheaterState:
         enemy_battle_positions={},
         oca_targets=[],
         strike_targets=[],
-        motorpool_targets=[],
+        motorpool_targets={},
         enemy_barcaps=[],
         threat_zones=MagicMock(),
         vulnerable_control_points=[],

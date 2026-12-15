@@ -2,39 +2,39 @@ local unitPayloads = {
 	["name"] = "MiG-31BM",
 	["payloads"] = {
 		[1] = {
-			["displayName"] = "R-77*2 R-37M*4 R27ER*2 ",
-			["name"] = "R-77*2 R-37M*4 R27ER*2 ",
+			["displayName"] = "Retribution Intercept",
+			["name"] = "Retribution Intercept",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
+					["CLSID"] = "{Su30-R-73L-AA}",
 					["num"] = 1,
 				},
 				[2] = {
-					["CLSID"] = "{E8069896-8435-4B90-95C0-01A03AE6E400}",
+					["CLSID"] = "{SU30_R27ER}",
 					["num"] = 2,
 				},
 				[3] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 3,
 				},
 				[4] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 4,
 				},
 				[5] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 5,
 				},
 				[6] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 6,
 				},
 				[7] = {
-					["CLSID"] = "{E8069896-8435-4B90-95C0-01A03AE6E400}",
+					["CLSID"] = "{SU30_R27ER}",
 					["num"] = 7,
 				},
 				[8] = {
-					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
+					["CLSID"] = "{Su30-R-73L-AA}",
 					["num"] = 8,
 				},
 			},
@@ -43,39 +43,39 @@ local unitPayloads = {
 			},
 		},
 		[2] = {
-			["displayName"] = "R-73*2 R-33*4 3000L tanks*2",
-			["name"] = "R-73*2 R-33*4 3000L tanks*2",
+			["displayName"] = "R-73L x2, R-33 x4, R-27ET x2",
+			["name"] = "R-73L x2, R-33 x4, R-27ET x2",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
+					["CLSID"] = "{Su30-R-73L-AA}",
 					["num"] = 1,
 				},
 				[2] = {
-					["CLSID"] = "{R-33_mig31bm}",
+					["CLSID"] = "{F1243568-8EF0-49D4-9CB5-4DA90D92BC1D}",
 					["num"] = 3,
 				},
 				[3] = {
-					["CLSID"] = "{R-33_mig31bm}",
+					["CLSID"] = "{F1243568-8EF0-49D4-9CB5-4DA90D92BC1D}",
 					["num"] = 4,
 				},
 				[4] = {
-					["CLSID"] = "{R-33_mig31bm}",
+					["CLSID"] = "{F1243568-8EF0-49D4-9CB5-4DA90D92BC1D}",
 					["num"] = 5,
 				},
 				[5] = {
-					["CLSID"] = "{R-33_mig31bm}",
+					["CLSID"] = "{F1243568-8EF0-49D4-9CB5-4DA90D92BC1D}",
 					["num"] = 6,
 				},
 				[6] = {
-					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
+					["CLSID"] = "{Su30-R-73L-AA}",
 					["num"] = 8,
 				},
 				[7] = {
-					["CLSID"] = "{B79C379A-9E87-4E50-A1EE-7F7E29C2E87A}",
+					["CLSID"] = "{SU30_R27ET}",
 					["num"] = 2,
 				},
 				[8] = {
-					["CLSID"] = "{B79C379A-9E87-4E50-A1EE-7F7E29C2E87A}",
+					["CLSID"] = "{SU30_R27ET}",
 					["num"] = 7,
 				},
 			},
@@ -88,7 +88,7 @@ local unitPayloads = {
 			["name"] = "Retribution BARCAP",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
+					["CLSID"] = "{Su30-R-73L-AA}",
 					["num"] = 1,
 				},
 				[2] = {
@@ -96,19 +96,19 @@ local unitPayloads = {
 					["num"] = 2,
 				},
 				[3] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 3,
 				},
 				[4] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 4,
 				},
 				[5] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 5,
 				},
 				[6] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 6,
 				},
 				[7] = {
@@ -116,7 +116,7 @@ local unitPayloads = {
 					["num"] = 7,
 				},
 				[8] = {
-					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
+					["CLSID"] = "{Su30-R-73L-AA}",
 					["num"] = 8,
 				},
 			},
@@ -129,24 +129,24 @@ local unitPayloads = {
 			["name"] = "Retribution SEAD",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{Kh-31_mig31bm}",
+					["CLSID"] = "{SU30_KH31P}",
 					["num"] = 7,
 				},
 				[2] = {
-					["CLSID"] = "{Kh-31_mig31bm}",
+					["CLSID"] = "{SU30_KH31P}",
 					["num"] = 2,
 				},
 				[3] = {
-					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
+					["CLSID"] = "{Su30-R-73L-AA}",
 					["num"] = 1,
 				},
 				[4] = {
-					["CLSID"] = "{FBC29BFE-3D24-4C64-B81D-941239D12249}",
+					["CLSID"] = "{Su30-R-73L-AA}",
 					["num"] = 8,
 				},
 			},
 			["tasks"] = {
-				[1] = 11,
+				[1] = 29,
 			},
 		},
 		[5] = {
@@ -154,32 +154,32 @@ local unitPayloads = {
 			["name"] = "Retribution SEAD Escort",
 			["pylons"] = {
 				[1] = {
-					["CLSID"] = "{Kh-31_mig31bm}",
+					["CLSID"] = "{SU30_KH31P}",
 					["num"] = 7,
 				},
 				[2] = {
-					["CLSID"] = "{Kh-31_mig31bm}",
+					["CLSID"] = "{SU30_KH31P}",
 					["num"] = 2,
 				},
 				[3] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 3,
 				},
 				[4] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 4,
 				},
 				[5] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 5,
 				},
 				[6] = {
-					["CLSID"] = "{R-37M_mig31bm}",
+					["CLSID"] = "{SU30-R37M-AA}",
 					["num"] = 6,
 				},
 			},
 			["tasks"] = {
-				[1] = 11,
+				[1] = 29,
 			},
 		},
 	},
@@ -188,4 +188,3 @@ local unitPayloads = {
 	["unitType"] = "MiG-31BM",
 }
 return unitPayloads
-

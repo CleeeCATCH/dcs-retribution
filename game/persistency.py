@@ -264,7 +264,9 @@ class MigrationUnpickler(pickle.Unpickler):
 
         native = {
             "CH_T64BV": Armor.CHAP_T64BV,
+            "CHAP_T64BV": Armor.CHAP_T64BV,
             "T84_OplotM": Armor.CHAP_T84OplotM,
+            "CHAP_T84OplotM": Armor.CHAP_T84OplotM,
         }
         if name in native:
             return native[name]
@@ -303,7 +305,21 @@ class MigrationUnpickler(pickle.Unpickler):
         return None
 
     def _handle_misc(self, module: str, name: str) -> Any:
-        """Handle migrations for mods"""
+        """Handle migrations for mods and other saved types."""
+        if (
+            module == "pydcs_extensions.vietnamwarvessels.vietnamwarvessels"
+            and name == "USS_The_Sullivans"
+        ):
+            from pydcs_extensions.vietnamwarvessels import USS_Radford
+            return USS_Radford
+
+        if module == "game.data.weapons" and name == "WeaponType":
+            from game.data.weapons import WeaponType
+            return WeaponType.from_saved_value
+
+        if module == "pydcs_extensions.su35s.su35s" and name == "Su_35S_AG":
+            return pydcs_extensions.Su_35S
+
         if module == "pydcs_extensions.f4b.f4b":
             return pydcs_extensions.f4
 
