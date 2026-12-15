@@ -359,7 +359,8 @@ def test_outnumbered_fighters_with_missiles_keep_fighting() -> None:
 
     world.update(100)
 
-    assert world.mode("ESCORT") == "normal"
+    # It has missiles, so it doesn't run: it engages the bandits that merged.
+    assert world.mode("ESCORT") == "committed"
     assert world.landed_route("ESCORT") is None
 
 
@@ -586,3 +587,121 @@ def test_flight_already_going_home_is_left_alone() -> None:
 
     assert defence.world.mode("F") == "retreating"
     assert len(defence.world.controller("F").pushed) == 0
+
+
+def _contact_count(world: World, now: float) -> int:
+    return world.lua.eval(f"""(function()
+            local n = 0
+            for _ in pairs(TacticalAI.buildPicture(2, {now})) do n = n + 1 end
+            return n
+        end)()""")
+
+
+def test_fighters_merge_with_anything_inside_merge_range() -> None:
+    world = World()
+    world.group("CAP", 2, 1, 2, x_nm=0)
+    world.group("BANDIT", 1, 50, 2, x_nm=12)
+    world.flight("CAP", 2, "cap", 2, anchorX=0, anchorY=0)
+    # Out of commit range, so only the merge reaction can fire.
+    world.start(commitRangeNm=10, mergeRangeNm=15)
+
+    world.update(100)
+
+    assert world.pushed_targets("CAP") == [50]
+
+
+def test_escorts_merge_too() -> None:
+    world = World()
+    world.group("ESC", 2, 1, 2, x_nm=0)
+    world.group("BANDIT", 1, 50, 2, x_nm=10)
+    world.flight("ESC", 2, "fighter", 2, escort=True)
+    world.start(enableCommit=False)
+
+    world.update(100)
+
+    assert world.pushed_targets("ESC") == [50]
+
+
+def test_no_merge_outside_merge_range() -> None:
+    world = World()
+    world.group("CAP", 2, 1, 2, x_nm=0)
+    world.group("BANDIT", 1, 50, 2, x_nm=20)
+    world.flight("CAP", 2, "cap", 2, anchorX=0, anchorY=0)
+    world.start(commitRangeNm=10, mergeRangeNm=15)
+
+    world.update(100)
+
+    assert world.pushed_targets("CAP") == []
+
+
+def test_merge_can_be_disabled() -> None:
+    world = World()
+    world.group("CAP", 2, 1, 2, x_nm=0)
+    world.group("BANDIT", 1, 50, 2, x_nm=12)
+    world.flight("CAP", 2, "cap", 2, anchorX=0, anchorY=0)
+    world.start(commitRangeNm=10, enableMerge=False)
+
+    world.update(100)
+
+    assert world.pushed_targets("CAP") == []
+
+
+def test_a_contact_is_as_close_as_its_nearest_aircraft() -> None:
+    world = World()
+    world.group("CAP", 2, 1, 2, x_nm=0)
+    # The bandit leader is 40 nm out, but its wingman is 10 nm away.
+    world.lua.execute(
+        f"makeGroup('BANDIT', 50, {{ makeUnit('B-0', 1, {40 * NM}, 0, {FIGHTER}, 4),"
+        f" makeUnit('B-1', 1, {10 * NM}, 0, {FIGHTER}, 4) }})"
+    )
+    world.flight("CAP", 2, "cap", 2, anchorX=0, anchorY=0)
+    world.start(commitRangeNm=15, mergeRangeNm=3)
+
+    world.update(100)
+
+    assert world.pushed_targets("CAP") == [50]
+
+
+def test_a_lost_contact_is_remembered_briefly() -> None:
+    world = World()
+    world.group("CAP", 2, 1, 2, x_nm=0)
+    world.group("BANDIT", 1, 50, 2, x_nm=40)
+    world.flight("CAP", 2, "cap", 2, anchorX=0, anchorY=0)
+    world.start(memorySecs=20, enableCommit=False, enableMerge=False)
+    world.update(99)
+    assert _contact_count(world, 100) == 1
+
+    world.lua.execute('groups["CAP"].controller.detected = {}')
+    assert _contact_count(world, 110) == 1
+    assert _contact_count(world, 130) == 0
+
+
+def test_a_dead_contact_is_forgotten_at_once() -> None:
+    world = World()
+    world.group("CAP", 2, 1, 2, x_nm=0)
+    world.group("BANDIT", 1, 50, 2, x_nm=40)
+    world.flight("CAP", 2, "cap", 2, anchorX=0, anchorY=0)
+    world.start(memorySecs=20, enableCommit=False, enableMerge=False)
+    world.update(99)
+    assert _contact_count(world, 100) == 1
+
+    world.lua.execute('groups["CAP"].controller.detected = {}')
+    world.lua.execute("kill('BANDIT')")
+
+    assert _contact_count(world, 105) == 0
+
+
+def test_script_looks_more_often_when_enemies_are_near() -> None:
+    world = World()
+    world.group("CAP", 2, 1, 2, x_nm=0)
+    world.group("BANDIT", 1, 50, 2, x_nm=40)
+    world.flight("CAP", 2, "cap", 2, anchorX=0, anchorY=0)
+    world.start(hotRangeNm=60, fastIntervalSecs=3, updateIntervalSecs=15)
+
+    world.update(100)
+    assert world.lua.eval("TacticalAI.tick")(None, 100) == 103
+
+    world.lua.execute("kill('BANDIT')")
+    world.lua.execute("detectEverything()")
+    world.update(200)
+    assert world.lua.eval("TacticalAI.tick")(None, 200) == 215

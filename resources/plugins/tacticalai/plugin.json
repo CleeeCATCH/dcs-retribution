@@ -78,6 +78,39 @@
             "defaultValue": 15
         },
         {
+            "nameInUI": "Fighters engage anything that gets within merge range",
+            "mnemonic": "enableMerge",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "Merge range (nm)",
+            "mnemonic": "mergeRangeNm",
+            "minimumValue": 3,
+            "maximumValue": 40,
+            "defaultValue": 15
+        },
+        {
+            "nameInUI": "Look more often when enemies are within (nm)",
+            "mnemonic": "hotRangeNm",
+            "minimumValue": 20,
+            "maximumValue": 150,
+            "defaultValue": 60
+        },
+        {
+            "nameInUI": "Update interval when enemies are near (seconds)",
+            "mnemonic": "fastIntervalSecs",
+            "minimumValue": 1,
+            "maximumValue": 15,
+            "defaultValue": 3
+        },
+        {
+            "nameInUI": "Remember a lost contact for (seconds)",
+            "mnemonic": "memorySecs",
+            "minimumValue": 0,
+            "maximumValue": 120,
+            "defaultValue": 20
+        },
+        {
             "nameInUI": "Defend against radar missiles (go cold / notch)",
             "mnemonic": "enableDefense",
             "defaultValue": true

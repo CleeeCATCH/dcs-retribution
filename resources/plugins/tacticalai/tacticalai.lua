@@ -42,6 +42,11 @@ TAI.defaults = {
     fighterThreatRangeNm = 30,
     enableJettison = true,
     jettisonRangeNm = 15,
+    enableMerge = true,
+    mergeRangeNm = 15,
+    hotRangeNm = 60,
+    fastIntervalSecs = 3,
+    memorySecs = 20,
     enableDefense = true,
     defenseActiveRangeNm = 15,
     defenseHoldSecs = 15,
@@ -55,6 +60,8 @@ TAI.state = {}
 TAI.ewrCache = { [1] = {}, [2] = {} }
 TAI.ewrCacheTime = -math.huge
 TAI.threats = {}
+TAI.memory = { [1] = {}, [2] = {} }
+TAI.hot = false
 TAI.defending = {}
 
 -------------------------------------------------------------------------------
@@ -99,6 +106,22 @@ end
 local function leadPosition(group)
     local unit = aliveUnits(group)[1]
     return unit and unit:getPoint() or nil
+end
+
+-- Distance between the two closest aircraft of two groups. A contact is as
+-- close as its nearest aircraft, not as its leader.
+local function groupDistance(a, b)
+    local best
+    for _, ua in ipairs(aliveUnits(a)) do
+        local pa = ua:getPoint()
+        for _, ub in ipairs(aliveUnits(b)) do
+            local d = dist2d(pa, ub:getPoint())
+            if not best or d < best then
+                best = d
+            end
+        end
+    end
+    return best
 end
 
 local function isAirborne(group)
@@ -231,12 +254,50 @@ local function sensorGroups(side)
     return sensors
 end
 
--- Enemy aircraft the given side can currently see, grouped by DCS group.
+-- Enemy aircraft the given side can currently see, grouped by DCS group. Every
+-- sensor on the side shares one picture (datalink), and a contact that drops
+-- off every sensor is remembered for memorySecs, so a bandit that goes cold or
+-- ducks into ground clutter for a moment isn't forgotten and re-found later.
 -- Each contact: { group, groupName, units = {unit...}, position, fighters,
--- highValue }.
-function TAI.buildPicture(side)
+-- highValue, stale }.
+function TAI.buildPicture(side, now)
+    now = now or timer.getTime()
     local contacts = {}
     local seenUnits = {}
+    local memory = TAI.memory[side]
+
+    local function addUnit(object, stale)
+        local unitName = object:getName()
+        if seenUnits[unitName] then
+            return
+        end
+        seenUnits[unitName] = true
+        local group = object:getGroup()
+        local groupName = group:getName()
+        local entry = contacts[groupName]
+        if not entry then
+            entry = {
+                group = group,
+                groupName = groupName,
+                units = {},
+                fighters = 0,
+                highValue = false,
+                stale = stale,
+            }
+            contacts[groupName] = entry
+        elseif not stale then
+            entry.stale = false
+        end
+        table.insert(entry.units, object)
+        if isFighter(object) then
+            entry.fighters = entry.fighters + 1
+        end
+        if isHighValue(object) then
+            entry.highValue = true
+        end
+        entry.position = entry.position or object:getPoint()
+    end
+
     for _, sensor in ipairs(sensorGroups(side)) do
         local controller = sensor:getController()
         local ok, detected = pcall(
@@ -264,32 +325,21 @@ function TAI.buildPicture(side)
                         and object:getCoalition() ~= side
                 end)
                 if okUnit and isAircraft then
-                    local unitName = object:getName()
-                    if not seenUnits[unitName] then
-                        seenUnits[unitName] = true
-                        local group = object:getGroup()
-                        local groupName = group:getName()
-                        local entry = contacts[groupName]
-                        if not entry then
-                            entry = {
-                                group = group,
-                                groupName = groupName,
-                                units = {},
-                                fighters = 0,
-                                highValue = false,
-                            }
-                            contacts[groupName] = entry
-                        end
-                        table.insert(entry.units, object)
-                        if isFighter(object) then
-                            entry.fighters = entry.fighters + 1
-                        end
-                        if isHighValue(object) then
-                            entry.highValue = true
-                        end
-                        entry.position = entry.position or object:getPoint()
-                    end
+                    addUnit(object, false)
+                    memory[object:getName()] = { object = object, time = now }
                 end
+            end
+        end
+    end
+
+    local memorySecs = TAI.option("memorySecs")
+    for name, record in pairs(memory) do
+        if not seenUnits[name] then
+            local alive = record.object:isExist() and record.object:getLife() > 1
+            if alive and now - record.time <= memorySecs then
+                addUnit(record.object, true)
+            else
+                memory[name] = nil
             end
         end
     end
@@ -408,6 +458,23 @@ local function updateCommitted(side, now)
     return assigned
 end
 
+-- Sends a flight after an enemy group. Returns true if the task was pushed.
+local function commitTo(state, group, contact, assigned, now, verb)
+    local controller = group:getController()
+    local ok = pcall(controller.pushTask, controller, {
+        id = "AttackGroup",
+        params = { groupId = contact.group:getID() },
+    })
+    if ok then
+        state.mode = "committed"
+        state.target = contact.groupName
+        state.since = now
+        assigned[contact.groupName] = (assigned[contact.groupName] or 0) + #aliveUnits(group)
+        log(string.format("%s %s %s", group:getName(), verb, contact.groupName))
+    end
+    return ok
+end
+
 local function commitNewTargets(side, picture, assigned, now)
     local commitRange = TAI.option("commitRangeNm") * NM
     local leash = TAI.option("leashRangeNm") * NM
@@ -428,7 +495,8 @@ local function commitNewTargets(side, picture, assigned, now)
                         and (assigned[name] or 0) < #contact.units
                         and (not flight.anchor or dist2d(contactPosition, flight.anchor) <= leash)
                     then
-                        local range = dist2d(position, contactPosition)
+                        local range = groupDistance(group, contact.group)
+                            or dist2d(position, contactPosition)
                         if range <= commitRange then
                             -- Closest first, but bombers and support aircraft
                             -- are worth a detour.
@@ -440,22 +508,59 @@ local function commitNewTargets(side, picture, assigned, now)
                     end
                 end
                 if best then
-                    local controller = group:getController()
-                    local ok = pcall(controller.pushTask, controller, {
-                        id = "AttackGroup",
-                        params = { groupId = best.group:getID() },
-                    })
-                    if ok then
-                        state.mode = "committed"
-                        state.target = best.groupName
-                        state.since = now
-                        assigned[best.groupName] = (assigned[best.groupName] or 0) + #aliveUnits(group)
-                        log(string.format("%s committing on %s", group:getName(), best.groupName))
+                    commitTo(state, group, best, assigned, now, "committing on")
+                end
+            end
+        end
+    end
+end
+
+-- Anything that gets inside merge range gets engaged, whether or not it is
+-- within commit range or leash. Two flights should never pass each other
+-- without noticing: every aircraft of the contact counts, not just its leader.
+local function updateMerges(side, picture, assigned, now)
+    local mergeRange = TAI.option("mergeRangeNm") * NM
+    for index, flight in ipairs(TAI.flights) do
+        local state = stateFor(index)
+        if flight.side == side and (flight.role == "cap" or flight.role == "fighter")
+            and state.mode == "normal" and now >= state.cooldownUntil
+        then
+            local group = TAI.flightGroup(flight)
+            if group and isAirborne(group) and TAI.aamCount(group) > 0 then
+                local best, bestRange
+                for _, contact in pairs(picture) do
+                    local range = groupDistance(group, contact.group)
+                    if range and range <= mergeRange and (not bestRange or range < bestRange) then
+                        best, bestRange = contact, range
+                    end
+                end
+                if best then
+                    commitTo(state, group, best, assigned, now, "merging with")
+                end
+            end
+        end
+    end
+end
+
+-- True if any managed flight is airborne and near an enemy aircraft, so the
+-- script should be looking more often.
+local function isHot(side, picture)
+    local hotRange = TAI.option("hotRangeNm") * NM
+    for _, flight in ipairs(TAI.flights) do
+        if flight.side == side then
+            local group = TAI.flightGroup(flight)
+            local position = group and leadPosition(group)
+            if position and isAirborne(group) then
+                for _, contact in pairs(picture) do
+                    local range = groupDistance(group, contact.group)
+                    if range and range <= hotRange then
+                        return true
                     end
                 end
             end
         end
     end
+    return false
 end
 
 local function updateRetreats(side, picture)
@@ -898,23 +1003,33 @@ function TAI.update(now)
     end
 
     refreshEwrCache(now)
+    local hot = false
     for _, side in ipairs({ 1, 2 }) do
-        local picture = TAI.buildPicture(side)
+        local picture = TAI.buildPicture(side, now)
+        local assigned = {}
         if TAI.option("enableCommit") then
-            local assigned = updateCommitted(side, now)
+            assigned = updateCommitted(side, now)
             commitNewTargets(side, picture, assigned, now)
+        end
+        if TAI.option("enableMerge") then
+            updateMerges(side, picture, assigned, now)
         end
         if TAI.option("enableRetreat") then
             updateRetreats(side, picture)
         end
         updateStrikers(side, picture)
+        hot = hot or isHot(side, picture)
     end
+    TAI.hot = hot
 end
 
 function TAI.tick(_, now)
     local ok, err = pcall(TAI.update, now)
     if not ok then
         env.error("DCSRetribution|TacticalAI: " .. tostring(err))
+    end
+    if TAI.hot then
+        return now + math.min(TAI.option("fastIntervalSecs"), TAI.option("updateIntervalSecs"))
     end
     return now + TAI.option("updateIntervalSecs")
 end
