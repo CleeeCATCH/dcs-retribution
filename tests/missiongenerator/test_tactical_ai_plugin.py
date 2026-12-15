@@ -34,6 +34,7 @@ timer = {
     scheduleFunction = function() end,
 }
 Weapon = { Category = { MISSILE = 1 }, MissileCategory = { AAM = 1 } }
+world = { event = { S_EVENT_SHOT = 1 }, addEventHandler = function() end }
 Object = { Category = { UNIT = 1 } }
 Group = { Category = { GROUND = 2 } }
 Controller = { Detection = { VISUAL = 1, OPTIC = 2, RADAR = 4, IRST = 8, DLINK = 32 } }
@@ -41,7 +42,7 @@ AI = { Option = { Air = {
     id = { ROE = 0, REACTION_ON_THREAT = 1, PROHIBIT_JETTISON = 15 },
     val = {
         ROE = { RETURN_FIRE = 3 },
-        REACTION_ON_THREAT = { BYPASS_AND_ESCAPE = 3 },
+        REACTION_ON_THREAT = { BYPASS_AND_ESCAPE = 3, EVADE_FIRE = 2 },
     },
 } } }
 
@@ -119,6 +120,17 @@ function detectEverything()
         end
         group.controller.detected = detected
     end
+end
+
+function makeWeapon(guidance, targetName, x, z)
+    local weapon = { x = x, z = z, alive = true, guidance = guidance, target = targetName }
+    function weapon:isExist() return self.alive end
+    function weapon:getPoint() return { x = self.x, y = 5000, z = self.z } end
+    function weapon:getDesc()
+        return { category = Weapon.Category.MISSILE, guidance = self.guidance }
+    end
+    function weapon:getTarget() return units[self.target] end
+    return weapon
 end
 
 function kill(groupName)
@@ -424,3 +436,153 @@ def test_escort_leash_leaves_managed_groups_alone() -> None:
 
     assert world.lua.eval('TacticalAI.isManaged("ESCORT")') is True
     assert world.lua.eval('TacticalAI.isManaged("BANDITS")') is False
+
+
+SARH, ARH, IR = 4, 3, 2
+
+
+class Defence:
+    """A single defending flight at the origin with a missile fired at it."""
+
+    def __init__(self, skill: str = "Excellent", **options: Any) -> None:
+        self.world = World()
+        self.world.group("F", 2, 1, 2, x_nm=0)
+        self.world.flight("F", 2, "cap", 2, anchorX=0, anchorY=0, skill=skill)
+        self.world.start(**options)
+        self.world.update(100)
+
+    def fire(self, guidance: int, x_nm: float, z_nm: float = 0) -> None:
+        self.world.lua.execute(
+            f"missile = makeWeapon({guidance}, 'F-0', {x_nm * NM}, {z_nm * NM})"
+            "; TacticalAI.onShot({ weapon = missile }, 100)"
+        )
+
+    def tick(self, now: float) -> None:
+        self.world.lua.eval("TacticalAI.defenseUpdate")(now)
+
+    def waypoint(self) -> Any:
+        pushed = self.world.controller("F").pushed
+        return pushed[len(pushed)].params.route.points[1]
+
+
+def test_semi_active_launch_is_a_warning_at_any_range() -> None:
+    defence = Defence()
+    defence.fire(SARH, 40)
+
+    defence.tick(101)
+
+    assert defence.world.mode("F") == "defending"
+
+
+def test_active_missile_is_only_a_warning_once_it_goes_active() -> None:
+    defence = Defence(defenseActiveRangeNm=15)
+    defence.fire(ARH, 40)
+
+    defence.tick(101)
+    assert defence.world.mode("F") == "normal"
+
+    defence.world.lua.execute(f"missile.x = {10 * NM}")
+    defence.tick(103)
+    assert defence.world.mode("F") == "defending"
+
+
+def test_infrared_missiles_are_not_an_rwr_warning() -> None:
+    defence = Defence()
+    defence.fire(IR, 5)
+
+    defence.tick(101)
+
+    assert defence.world.mode("F") == "normal"
+
+
+def test_missile_aimed_at_someone_else_is_ignored() -> None:
+    defence = Defence()
+    defence.world.group("OTHER", 2, 2, 1, x_nm=30)
+    defence.world.lua.execute(
+        f"TacticalAI.onShot({{ weapon = makeWeapon({SARH}, 'OTHER-0', 0, 0) }}, 100)"
+    )
+
+    defence.tick(101)
+
+    assert defence.world.mode("F") == "normal"
+
+
+def test_excellent_pilot_beams_the_missile() -> None:
+    defence = Defence(skill="Excellent")
+    defence.fire(SARH, 40)  # missile comes from the north
+
+    defence.tick(101)
+
+    waypoint = defence.waypoint()
+    # Notch: the flight turns east or west, not away from or towards it.
+    assert abs(waypoint.y) > 20 * NM
+    assert abs(waypoint.x) < 1 * NM
+
+
+def test_average_pilot_turns_tail_to_the_missile() -> None:
+    defence = Defence(skill="Average")
+    defence.fire(SARH, 40)
+
+    defence.tick(101)
+    assert defence.world.mode("F") == "normal"  # slow to react
+
+    defence.tick(105)
+    assert defence.world.mode("F") == "defending"
+    assert defence.waypoint().x < -20 * NM
+
+
+def test_better_pilots_trade_more_altitude() -> None:
+    altitudes = []
+    for skill in ("Average", "Good", "High", "Excellent"):
+        defence = Defence(skill=skill)
+        defence.fire(SARH, 40)
+        defence.tick(101)
+        defence.tick(105)
+        altitudes.append(defence.waypoint().alt)
+
+    assert altitudes == sorted(altitudes, reverse=True)
+    assert altitudes[0] > altitudes[-1]
+
+
+def test_skill_override_beats_the_flights_own_skill() -> None:
+    defence = Defence(skill="Average", defenseSkillOverride=4)
+    defence.fire(SARH, 40)
+
+    defence.tick(101)
+
+    assert defence.world.mode("F") == "defending"
+    assert abs(defence.waypoint().y) > 20 * NM
+
+
+def test_flight_resumes_its_mission_after_the_missile_is_gone() -> None:
+    defence = Defence(defenseHoldSecs=10)
+    defence.fire(SARH, 40)
+    defence.tick(101)
+    defence.world.lua.execute("missile.alive = false")
+
+    defence.tick(105)
+    assert defence.world.mode("F") == "defending"  # still in the hold
+
+    defence.tick(115)
+    assert defence.world.mode("F") == "normal"
+    assert defence.world.controller("F").popped == 1
+
+
+def test_defence_can_be_disabled() -> None:
+    defence = Defence(enableDefense=False)
+    defence.fire(SARH, 40)
+
+    defence.tick(101)
+
+    assert defence.world.mode("F") == "normal"
+
+
+def test_flight_already_going_home_is_left_alone() -> None:
+    defence = Defence()
+    defence.world.lua.execute("TacticalAI.state[1].mode = 'retreating'")
+    defence.fire(SARH, 40)
+
+    defence.tick(101)
+
+    assert defence.world.mode("F") == "retreating"
+    assert len(defence.world.controller("F").pushed) == 0

@@ -1,6 +1,6 @@
 {
     "nameInUI": "Tactical AI",
-    "descriptionInUI": "Makes AI flights react to the air battle during the mission: CAPs commit on contacts their AWACS/EWRs/fighters see and share targets out, outnumbered fighters low on missiles retreat, strikes that lose their escort turn back when enemy fighters appear, and strikers may jettison bombs to defend.",
+    "descriptionInUI": "Makes AI flights react to the air battle during the mission: CAPs commit on contacts their AWACS/EWRs/fighters see and share targets out, outnumbered fighters low on missiles retreat, strikes that lose their escort turn back when enemy fighters appear, and strikers may jettison bombs to defend. Flights that a radar missile is fired at go cold or notch it, depending on their AI skill.",
     "defaultValue": false,
     "specificOptions": [
         {
@@ -75,6 +75,32 @@
             "mnemonic": "jettisonRangeNm",
             "minimumValue": 1,
             "maximumValue": 40,
+            "defaultValue": 15
+        },
+        {
+            "nameInUI": "Defend against radar missiles (go cold / notch)",
+            "mnemonic": "enableDefense",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "Defence skill override (0 = use each flight's AI skill, 1 Average, 2 Good, 3 High, 4 Excellent)",
+            "mnemonic": "defenseSkillOverride",
+            "minimumValue": 0,
+            "maximumValue": 4,
+            "defaultValue": 0
+        },
+        {
+            "nameInUI": "Active radar missile counts as a warning within (nm)",
+            "mnemonic": "defenseActiveRangeNm",
+            "minimumValue": 5,
+            "maximumValue": 40,
+            "defaultValue": 15
+        },
+        {
+            "nameInUI": "Keep defending after the missile is gone (seconds)",
+            "mnemonic": "defenseHoldSecs",
+            "minimumValue": 0,
+            "maximumValue": 60,
             "defaultValue": 15
         },
         {

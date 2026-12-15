@@ -494,6 +494,7 @@ class LuaGenerator:
             item.add_data_array("units", [unit.name for unit in flight.units])
             item.add_key_value("side", "2" if flight.friendly.is_blue else "1")
             item.add_key_value("role", role)
+            item.add_key_value("skill", str(getattr(flight.units[0], "skill", "High")))
             item.add_key_value("flightType", str(flight.flight_type))
             item.add_key_value("package", str(id(flight.package)))
             item.add_key_value(

@@ -42,6 +42,10 @@ TAI.defaults = {
     fighterThreatRangeNm = 30,
     enableJettison = true,
     jettisonRangeNm = 15,
+    enableDefense = true,
+    defenseActiveRangeNm = 15,
+    defenseHoldSecs = 15,
+    defenseSkillOverride = 0,
     updateIntervalSecs = 15,
     debug = false,
 }
@@ -50,6 +54,8 @@ TAI.defaults = {
 TAI.state = {}
 TAI.ewrCache = { [1] = {}, [2] = {} }
 TAI.ewrCacheTime = -math.huge
+TAI.threats = {}
+TAI.defending = {}
 
 -------------------------------------------------------------------------------
 -- Helpers
@@ -539,6 +545,312 @@ local function updateStrikers(side, picture)
 end
 
 -------------------------------------------------------------------------------
+-- Missile defence
+--
+-- DCS gives scripts no view of an AI aircraft's RWR, and the AI's own reaction
+-- to a warning is a token crank. The real signals a script does get are the
+-- missile events: a shot event, the weapon's target and the weapon's position.
+-- So this reacts to those, the moment an RWR would be telling the pilot:
+--   * semi-active radar missile: at launch (the shooter has to keep a lock);
+--   * active radar missile: when it is close enough to have gone active
+--     (defenseActiveRangeNm), because there is no warning before that.
+-- The pilot assumes a launch and goes cold. How well it defends is set by the
+-- AI skill of the flight (exported per flight), or by defenseSkillOverride.
+-------------------------------------------------------------------------------
+
+-- Weapon.GuidanceType values (not always present in the scripting environment).
+local GUIDANCE_RADAR_ACTIVE = 3
+local GUIDANCE_RADAR_SEMI_ACTIVE = 4
+
+local SKILL_RANK = { Average = 1, Good = 2, High = 3, Excellent = 4, Random = 3 }
+
+-- rank: how good the pilot is. react: seconds between the warning and the
+-- pilot doing something about it. style: "cold" turns tail to the threat,
+-- "notch" beams it. drop: metres of altitude traded away. minAgl: floor.
+local DEFENSE_PROFILES = {
+    [1] = { react = 4, style = "cold", drop = 0, minAgl = 600, flip = false },
+    [2] = { react = 2, style = "cold", drop = 1500, minAgl = 600, flip = false },
+    [3] = { react = 1, style = "notch", drop = 3000, minAgl = 500, flip = false },
+    [4] = { react = 0, style = "notch", drop = 6000, minAgl = 350, flip = true },
+}
+
+function TAI.defenseProfile(skill)
+    local override = tonumber(TAI.option("defenseSkillOverride")) or 0
+    local rank = override
+    if rank < 1 or rank > 4 then
+        rank = SKILL_RANK[skill or "High"] or 3
+    end
+    local profile = DEFENSE_PROFILES[rank]
+    return profile, rank
+end
+
+local function bearing(from, to)
+    return math.atan2(to.z - from.z, to.x - from.x)
+end
+
+local function normalise(angle)
+    while angle > math.pi do angle = angle - 2 * math.pi end
+    while angle < -math.pi do angle = angle + 2 * math.pi end
+    return angle
+end
+
+local function unitHeading(unit)
+    local ok, position = pcall(unit.getPosition, unit)
+    if ok and position and position.x then
+        return math.atan2(position.x.z, position.x.x)
+    end
+    return nil
+end
+
+local function groundHeight(point)
+    if land and land.getHeight then
+        local ok, height = pcall(land.getHeight, { x = point.x, y = point.z })
+        if ok and height then
+            return height
+        end
+    end
+    return 0
+end
+
+-- Pure planning step: where the flight should go to defend. `threat` is the
+-- point the missile is coming from, `side` is +1/-1 for which way to beam
+-- (nil = whichever is closer to the current heading), `heading` is the current
+-- heading. Returns { heading, altitude, speed }.
+function TAI.planDefense(profile, own, threatPoint, heading, side)
+    local toThreat = bearing(own, threatPoint)
+    local out
+    if profile.style == "cold" then
+        out = toThreat + math.pi
+    else
+        if side == nil then
+            local left = toThreat + math.pi / 2
+            local right = toThreat - math.pi / 2
+            if heading == nil
+                or math.abs(normalise(left - heading)) <= math.abs(normalise(right - heading))
+            then
+                side = 1
+            else
+                side = -1
+            end
+        end
+        out = toThreat + side * math.pi / 2
+    end
+    local floor = groundHeight(own) + profile.minAgl
+    local altitude = math.max(floor, own.y - profile.drop)
+    if altitude > own.y then
+        altitude = own.y
+    end
+    return { heading = normalise(out), altitude = altitude, speed = 320, side = side }
+end
+
+local function defenseWaypoint(own, plan)
+    local distance = 25 * NM
+    return {
+        type = "Turning Point",
+        action = "Turning Point",
+        x = own.x + math.cos(plan.heading) * distance,
+        y = own.z + math.sin(plan.heading) * distance,
+        alt = plan.altitude,
+        alt_type = "BARO",
+        speed = plan.speed,
+        speed_locked = true,
+        ETA_locked = false,
+    }
+end
+
+local function applyDefense(state, group, own, plan)
+    local controller = group:getController()
+    if state.defensePushed then
+        pcall(controller.popTask, controller)
+    end
+    pcall(controller.pushTask, controller, {
+        id = "Mission",
+        params = { route = { points = { defenseWaypoint(own, plan) } } },
+    })
+    state.defensePushed = true
+end
+
+local function defenseOptions(group)
+    local controller = group:getController()
+    local air = AI.Option.Air
+    controller:setOption(air.id.REACTION_ON_THREAT, air.val.REACTION_ON_THREAT.EVADE_FIRE)
+    if air.id.FLARE_USING and air.val.FLARE_USING then
+        controller:setOption(air.id.FLARE_USING, air.val.FLARE_USING.AGAINST_FIRED_MISSILE)
+    end
+    if air.id.ECM_USING and air.val.ECM_USING then
+        controller:setOption(air.id.ECM_USING, air.val.ECM_USING.ALWAYS_USE)
+    end
+end
+
+local function threatenedFlight(unitName)
+    return TAI.unitFlight and TAI.unitFlight[unitName]
+end
+
+-- A missile has been fired. Tracks it if it is a radar missile aimed at one of
+-- the flights this script manages.
+function TAI.onShot(event, now)
+    if not TAI.flights or not TAI.option("enableDefense") then
+        return
+    end
+    local weapon = event.weapon
+    if not weapon then
+        return
+    end
+    local okDesc, desc = pcall(weapon.getDesc, weapon)
+    if not okDesc or not desc or desc.category ~= Weapon.Category.MISSILE then
+        return
+    end
+    if desc.guidance ~= GUIDANCE_RADAR_ACTIVE and desc.guidance ~= GUIDANCE_RADAR_SEMI_ACTIVE then
+        return
+    end
+    local okTarget, target = pcall(weapon.getTarget, weapon)
+    if not okTarget or not target then
+        return
+    end
+    local okName, targetName = pcall(target.getName, target)
+    local index = okName and threatenedFlight(targetName)
+    if not index then
+        return
+    end
+    table.insert(TAI.threats, {
+        weapon = weapon,
+        shooter = event.initiator,
+        targetName = targetName,
+        flightIndex = index,
+        semiActive = desc.guidance == GUIDANCE_RADAR_SEMI_ACTIVE,
+        firedAt = now,
+    })
+    TAI.startDefenseLoop(now)
+end
+
+function TAI.startDefenseLoop(now)
+    if TAI.defenseLoopRunning then
+        return
+    end
+    TAI.defenseLoopRunning = true
+    timer.scheduleFunction(function(_, t)
+        local ok, err = pcall(TAI.defenseUpdate, t)
+        if not ok then
+            env.error("DCSRetribution|TacticalAI: " .. tostring(err))
+        end
+        if #TAI.threats > 0 or next(TAI.defending) ~= nil then
+            return t + 2
+        end
+        TAI.defenseLoopRunning = false
+        return nil
+    end, nil, now + 1)
+end
+
+local function endDefense(index, state, group, reason)
+    if state.defensePushed then
+        local controller = group:getController()
+        pcall(controller.popTask, controller)
+    end
+    state.defensePushed = false
+    state.mode = state.modeBeforeDefense or "normal"
+    state.modeBeforeDefense = nil
+    state.defenseSide = nil
+    TAI.defending[index] = nil
+    log(string.format("%s defence over (%s)", group:getName(), reason))
+end
+
+-- Runs every couple of seconds while a missile is in the air or a flight is
+-- still defending.
+function TAI.defenseUpdate(now)
+    local activeRange = TAI.option("defenseActiveRangeNm") * NM
+    local hold = TAI.option("defenseHoldSecs")
+    local live = {}
+    local latest = {}
+    for _, threat in ipairs(TAI.threats) do
+        local flight = TAI.flights[threat.flightIndex]
+        local target = Unit.getByName(threat.targetName)
+        local okWeapon, exists = pcall(threat.weapon.isExist, threat.weapon)
+        if flight and target and target:isExist() and okWeapon and exists then
+            table.insert(live, threat)
+            local weaponPoint = threat.weapon:getPoint()
+            local targetPoint = target:getPoint()
+            local armed = threat.semiActive
+                or dist2d(weaponPoint, targetPoint) <= activeRange
+            if armed then
+                threat.armedAt = threat.armedAt or now
+                threat.lastPoint = weaponPoint
+                latest[threat.flightIndex] = threat
+            end
+        end
+    end
+    TAI.threats = live
+
+    for index, threat in pairs(latest) do
+        local flight = TAI.flights[index]
+        local state = stateFor(index)
+        local group = TAI.flightGroup(flight)
+        local target = Unit.getByName(threat.targetName)
+        if group and target and state.mode ~= "retreating" and state.mode ~= "aborted"
+            and state.mode ~= "dead"
+        then
+            local profile = TAI.defenseProfile(flight.skill)
+            state.lastThreatAt = now
+            if now - threat.armedAt >= profile.react then
+                local own = target:getPoint()
+                -- Beam/turn away from where the missile is coming from.
+                local source = threat.weapon:getPoint() or threat.lastPoint
+                local weaponRange = dist2d(own, source)
+                local flip = profile.flip and weaponRange < 6 * NM
+                    and state.defenseSide ~= nil and not state.flipped
+                local side = state.defenseSide
+                if flip then
+                    side = -side
+                    state.flipped = true
+                end
+                local plan = TAI.planDefense(profile, own, source, unitHeading(target), side)
+                if state.mode ~= "defending" or flip then
+                    if state.mode ~= "defending" then
+                        state.modeBeforeDefense = state.mode
+                        state.mode = "defending"
+                        state.flipped = false
+                        pcall(defenseOptions, group)
+                        TAI.defending[index] = true
+                        log(string.format("%s defending (%s, %s)", group:getName(),
+                            threat.semiActive and "SARH launch" or "ARH active",
+                            profile.style))
+                    end
+                    state.defenseSide = plan.side
+                    applyDefense(state, group, own, plan)
+                end
+            end
+        end
+    end
+
+    for index in pairs(TAI.defending) do
+        local state = stateFor(index)
+        local flight = TAI.flights[index]
+        local group = flight and TAI.flightGroup(flight)
+        if not group then
+            TAI.defending[index] = nil
+        elseif not latest[index] and now - (state.lastThreatAt or 0) >= hold then
+            endDefense(index, state, group, "missile gone")
+        end
+    end
+end
+
+local function registerShotHandler()
+    if TAI.shotHandlerRegistered or not (world and world.addEventHandler) then
+        return
+    end
+    TAI.shotHandlerRegistered = true
+    world.addEventHandler({
+        onEvent = function(_, event)
+            if event and event.id == world.event.S_EVENT_SHOT then
+                local ok, err = pcall(TAI.onShot, event, timer.getTime())
+                if not ok then
+                    env.error("DCSRetribution|TacticalAI: " .. tostring(err))
+                end
+            end
+        end,
+    })
+end
+
+-------------------------------------------------------------------------------
 -- Main loop
 -------------------------------------------------------------------------------
 
@@ -556,6 +868,7 @@ local function loadFlights()
             flightType = raw.flightType,
             package = raw.package,
             escort = raw.escort == "true",
+            skill = raw.skill,
         }
         if raw.anchorX and raw.anchorY then
             flight.anchor = { x = tonumber(raw.anchorX), z = tonumber(raw.anchorY) }
@@ -574,6 +887,13 @@ function TAI.update(now)
         if not TAI.flights then
             return
         end
+        TAI.unitFlight = {}
+        for index, flight in ipairs(TAI.flights) do
+            for _, name in ipairs(flight.units) do
+                TAI.unitFlight[name] = index
+            end
+        end
+        registerShotHandler()
         log(string.format("managing %d AI flights", #TAI.flights))
     end
 
