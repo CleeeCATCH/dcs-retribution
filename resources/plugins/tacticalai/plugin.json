@@ -1,6 +1,6 @@
 {
     "nameInUI": "Tactical AI",
-    "descriptionInUI": "Makes AI flights react to the air battle during the mission: CAPs commit on contacts their AWACS/EWRs/fighters see and share targets out, outnumbered fighters low on missiles retreat, strikes that lose their escort turn back when enemy fighters appear, and strikers may jettison bombs to defend. Flights that a radar missile is fired at go cold or notch it, depending on their AI skill.",
+    "descriptionInUI": "Makes AI flights react to the air battle during the mission: CAPs commit on contacts their AWACS/EWRs/fighters see and share targets out, outnumbered fighters low on missiles retreat, strikes that lose their escort turn back when enemy fighters appear, and strikers may jettison bombs to defend. Flights that a radar missile is fired at go cold or notch it, depending on their AI skill. SEAD/DEAD flights pick a high or low approach and attack from different bearings, timed to arrive together.",
     "defaultValue": false,
     "specificOptions": [
         {
@@ -76,6 +76,30 @@
             "minimumValue": 1,
             "maximumValue": 40,
             "defaultValue": 15
+        },
+        {
+            "nameInUI": "SEAD/DEAD flights pick their own approach (high standoff or low pop-up)",
+            "mnemonic": "enableSead",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "SEAD/DEAD flights that go low (percent)",
+            "mnemonic": "seadLowPercent",
+            "minimumValue": 0,
+            "maximumValue": 100,
+            "defaultValue": 50
+        },
+        {
+            "nameInUI": "SEAD/DEAD flights choose an approach within (nm of target)",
+            "mnemonic": "seadStartRangeNm",
+            "minimumValue": 40,
+            "maximumValue": 200,
+            "defaultValue": 90
+        },
+        {
+            "nameInUI": "SEAD/DEAD package arrives at the same time from different bearings",
+            "mnemonic": "seadSyncArrival",
+            "defaultValue": true
         },
         {
             "nameInUI": "Fighters engage anything that gets within merge range",

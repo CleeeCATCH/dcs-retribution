@@ -42,6 +42,10 @@ TAI.defaults = {
     fighterThreatRangeNm = 30,
     enableJettison = true,
     jettisonRangeNm = 15,
+    enableSead = true,
+    seadLowPercent = 50,
+    seadStartRangeNm = 90,
+    seadSyncArrival = true,
     enableMerge = true,
     mergeRangeNm = 15,
     hotRangeNm = 60,
@@ -62,6 +66,7 @@ TAI.ewrCacheTime = -math.huge
 TAI.threats = {}
 TAI.memory = { [1] = {}, [2] = {} }
 TAI.hot = false
+TAI.seadPackages = {}
 TAI.defending = {}
 
 -------------------------------------------------------------------------------
@@ -122,6 +127,10 @@ local function groupDistance(a, b)
         end
     end
     return best
+end
+
+local function bearing(from, to)
+    return math.atan2(to.z - from.z, to.x - from.x)
 end
 
 local function isAirborne(group)
@@ -650,6 +659,235 @@ local function updateStrikers(side, picture)
 end
 
 -------------------------------------------------------------------------------
+-- SEAD / DEAD profiles
+--
+-- A planned SEAD or DEAD route is one straight line to the site. Here each
+-- flight in a package draws its own profile and approach, so the defence sees
+-- several different threats at once instead of one:
+--   * high: stays at altitude and shoots from standoff;
+--   * low: terrain-hugging ingress, climbs to pop up for the shot just outside
+--     the site's reach, then goes back down and leaves the way it came.
+-- Flights in a package come in from different bearings around the target and
+-- the script slows or speeds each so they arrive together. The original
+-- target waypoint, with its tasks, is kept: only the way there changes.
+-------------------------------------------------------------------------------
+
+local SEAD_PROFILES = {
+    high = { name = "high", ipRange = 40 * NM, ipAlt = 9000, ipAltType = "BARO",
+             speed = 250 },
+    low = { name = "low", ipRange = 30 * NM, ipAlt = 150, ipAltType = "RADIO",
+            popRange = 14 * NM, popAlt = 2500, speed = 240, egressRange = 20 * NM },
+}
+
+-- Degrees around the approach bearing, in the order flights of a package take
+-- them.
+local AXIS_OFFSETS = { 0, 70, -70, 140, -140, 180 }
+
+local function isSeadFlight(flight)
+    local flightType = flight.flightType and string.upper(flight.flightType)
+    return flight.role == "striker" and (flightType == "SEAD" or flightType == "DEAD")
+end
+
+local function pointAt(origin, angle, range)
+    return { x = origin.x + math.cos(angle) * range, z = origin.z + math.sin(angle) * range }
+end
+
+local function packageRecord(package)
+    local record = TAI.seadPackages[package]
+    if not record then
+        record = { count = 0, low = 0, high = 0 }
+        TAI.seadPackages[package] = record
+    end
+    return record
+end
+
+-- Chooses high or low for the next flight of a package. Mostly follows the
+-- configured mix, but a package whose flights have all drawn the same profile
+-- so far tends to get the other one, so there is variety to defend against.
+function TAI.pickSeadProfile(package)
+    local record = packageRecord(package)
+    local lowPercent = TAI.option("seadLowPercent")
+    local low = math.random(100) <= lowPercent
+    if lowPercent > 0 and lowPercent < 100 and record.count > 0 then
+        local previous = low and record.low or record.high
+        if previous == record.count and math.random() < 0.75 then
+            low = not low
+        end
+    end
+    local name = low and "low" or "high"
+    record[name] = record[name] + 1
+    return SEAD_PROFILES[name]
+end
+
+-- The bearing (from the target) this package member will come in on.
+function TAI.pickSeadAxis(package, approach)
+    local record = packageRecord(package)
+    local offset = AXIS_OFFSETS[(record.count % #AXIS_OFFSETS) + 1]
+    record.count = record.count + 1
+    local jitter = math.random(-15, 15)
+    return approach + math.rad(offset + jitter)
+end
+
+-- Where the new legs go. `start` is the flight's position, `target` the site.
+-- Returns nil when the flight is too close for the profile to make sense.
+function TAI.planSead(profile, start, target, axis)
+    local distance = dist2d(start, target)
+    local ipRange = math.min(profile.ipRange, distance - 3 * NM)
+    if ipRange < 12 * NM then
+        return nil
+    end
+    local plan = {
+        profile = profile,
+        ip = pointAt(target, axis, ipRange),
+        legs = {},
+    }
+    plan.ip.alt, plan.ip.altType = profile.ipAlt, profile.ipAltType
+    local points = { plan.ip }
+    if profile.popRange and profile.popRange < ipRange then
+        plan.pop = pointAt(target, axis, profile.popRange)
+        plan.pop.alt, plan.pop.altType = profile.popAlt, "RADIO"
+        table.insert(points, plan.pop)
+    end
+    if profile.egressRange then
+        plan.egress = pointAt(target, axis, profile.egressRange)
+        plan.egress.alt, plan.egress.altType = profile.ipAlt, profile.ipAltType
+    end
+    local length, previous = 0, start
+    for _, point in ipairs(points) do
+        length = length + dist2d(previous, point)
+        previous = point
+    end
+    plan.length = length + dist2d(previous, target)
+    return plan
+end
+
+local function seadPoint(point, speed)
+    return {
+        type = "Turning Point",
+        action = "Turning Point",
+        x = point.x,
+        y = point.z,
+        alt = point.alt,
+        alt_type = point.altType,
+        speed = speed,
+        speed_locked = true,
+        ETA_locked = false,
+    }
+end
+
+-- The index of the route point that is the attack: the one closest to the
+-- target, if any is within 10 nm of it.
+local function targetIndex(route, target)
+    local best, bestRange
+    for i, point in ipairs(route) do
+        if point.x and point.y then
+            local range = dist2d({ x = point.x, z = point.y }, target)
+            if not bestRange or range < bestRange then
+                best, bestRange = i, range
+            end
+        end
+    end
+    if best and bestRange <= 10 * NM then
+        return best
+    end
+    return nil
+end
+
+-- The flight's own route with the way to the target replaced. Everything from
+-- the target waypoint on (its tasks, the egress, the landing) is kept.
+function TAI.seadRoute(route, index, plan, speed)
+    local points = { seadPoint(plan.ip, speed) }
+    if plan.pop then
+        table.insert(points, seadPoint(plan.pop, speed))
+    end
+    local attack = mist.utils.deepCopy(route[index])
+    attack.speed = speed
+    attack.speed_locked = true
+    attack.ETA_locked = false
+    if plan.profile.popAlt then
+        attack.alt = plan.profile.popAlt
+        attack.alt_type = "RADIO"
+    end
+    table.insert(points, attack)
+    if plan.egress then
+        table.insert(points, seadPoint(plan.egress, speed))
+    end
+    for i = index + 1, #route do
+        table.insert(points, route[i])
+    end
+    return points
+end
+
+local function updateSead(side, now)
+    local startRange = TAI.option("seadStartRangeNm") * NM
+    local pending = {}
+    for index, flight in ipairs(TAI.flights) do
+        local state = stateFor(index)
+        if flight.side == side and isSeadFlight(flight) and flight.target
+            and state.mode == "normal" and not state.seadPlanned
+            and not state.reachedTarget
+        then
+            local group = TAI.flightGroup(flight)
+            local position = group and leadPosition(group)
+            if position and isAirborne(group)
+                and dist2d(position, flight.target) <= startRange
+            then
+                pending[flight.package] = pending[flight.package] or {}
+                table.insert(pending[flight.package], {
+                    index = index, flight = flight, state = state,
+                    group = group, position = position,
+                })
+            end
+        end
+    end
+
+    for package, members in pairs(pending) do
+        local planned = {}
+        for _, member in ipairs(members) do
+            member.state.seadPlanned = true
+            local route = (function()
+                local ok, result = pcall(mist.getGroupRoute, flightGroupName(member.flight), true)
+                return ok and type(result) == "table" and result or nil
+            end)()
+            local index = route and targetIndex(route, member.flight.target)
+            if index then
+                local approach = bearing(member.flight.target, member.position)
+                local profile = TAI.pickSeadProfile(package)
+                local axis = TAI.pickSeadAxis(package, approach)
+                local plan = TAI.planSead(profile, member.position, member.flight.target, axis)
+                if plan then
+                    member.route, member.index, member.plan = route, index, plan
+                    table.insert(planned, member)
+                end
+            end
+        end
+
+        -- Everyone arrives together: the longest leg at its profile speed
+        -- sets the time, the others slow down (or hurry) to match it.
+        local arrival = 0
+        for _, member in ipairs(planned) do
+            arrival = math.max(arrival, member.plan.length / member.plan.profile.speed)
+        end
+        for _, member in ipairs(planned) do
+            local speed = member.plan.profile.speed
+            if TAI.option("seadSyncArrival") and arrival > 0 then
+                speed = math.max(150, math.min(300, member.plan.length / arrival))
+            end
+            local points = TAI.seadRoute(member.route, member.index, member.plan, speed)
+            member.group:getController():setTask({
+                id = "Mission",
+                params = { route = { points = points } },
+            })
+            member.state.seadProfile = member.plan.profile.name
+            log(string.format("%s %s %s approach, %.0f deg, %.0f m/s",
+                member.group:getName(), member.flight.flightType,
+                member.plan.profile.name, math.deg(bearing(member.flight.target, member.plan.ip)),
+                speed))
+        end
+    end
+end
+
+-------------------------------------------------------------------------------
 -- Missile defence
 --
 -- DCS gives scripts no view of an AI aircraft's RWR, and the AI's own reaction
@@ -687,10 +925,6 @@ function TAI.defenseProfile(skill)
     end
     local profile = DEFENSE_PROFILES[rank]
     return profile, rank
-end
-
-local function bearing(from, to)
-    return math.atan2(to.z - from.z, to.x - from.x)
 end
 
 local function normalise(angle)
@@ -1018,6 +1252,9 @@ function TAI.update(now)
             updateRetreats(side, picture)
         end
         updateStrikers(side, picture)
+        if TAI.option("enableSead") then
+            updateSead(side, now)
+        end
         hot = hot or isHot(side, picture)
     end
     TAI.hot = hot

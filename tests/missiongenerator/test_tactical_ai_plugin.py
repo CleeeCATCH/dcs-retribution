@@ -9,6 +9,7 @@ strikers may jettison.
 from __future__ import annotations
 
 import importlib
+import math
 from pathlib import Path
 from typing import Any
 
@@ -705,3 +706,175 @@ def test_script_looks_more_often_when_enemies_are_near() -> None:
     world.lua.execute("detectEverything()")
     world.update(200)
     assert world.lua.eval("TacticalAI.tick")(None, 200) == 215
+
+
+class SeadWorld:
+    """SEAD flights approaching a site at the origin along the +x axis."""
+
+    def __init__(self) -> None:
+        self.world = World()
+        # Deterministic dice: every draw comes up 1, so "low" at 50 percent,
+        # no profile flip (0.5 < 0.75 flips it, which the tests rely on) and a
+        # one degree axis jitter.
+        self.world.lua.execute(
+            "math.random = function(a) if a == nil then return 0.5 end return 1 end"
+        )
+
+    def flight(self, name: str, x_nm: float, flight_type: str = "SEAD") -> None:
+        self.world.group(name, 2, len(self.world.flights) + 1, 2, x_nm, attributes="{}")
+        self.world.lua.execute(f"""routes["{name}"] = {{
+                {{ type = "Turning Point", x = {x_nm * NM}, y = 0 }},
+                {{ type = "Turning Point", name = "TARGET", x = 0, y = 0,
+                   alt = 6000, task = "attack-the-site" }},
+                {{ type = "Land", x = {x_nm * NM}, y = 0, airdromeId = 7 }},
+            }}""")
+        self.world.flight(
+            name,
+            2,
+            "striker",
+            2,
+            flightType=flight_type,
+            package="PKG",
+            targetX=0,
+            targetY=0,
+        )
+
+    def start(self, **options: Any) -> None:
+        self.world.start(**options)
+        self.world.update(100)
+
+    def route(self, name: str) -> list[Any]:
+        tasks = self.world.controller(name).tasks
+        if len(tasks) == 0:
+            return []
+        points = tasks[len(tasks)].params.route.points
+        return [points[i] for i in range(1, len(points) + 1)]
+
+    def planned_tasks(self, name: str) -> int:
+        return len(self.world.controller(name).tasks)
+
+
+def _range_nm(point: Any) -> float:
+    return float((point.x**2 + point.y**2) ** 0.5 / NM)
+
+
+def test_low_sead_flight_ingresses_low_pops_up_and_leaves_low() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    sead.start(seadLowPercent=100)
+
+    route = sead.route("S1")
+
+    ip, pop, attack, egress, land = route
+    assert (ip.alt, ip.alt_type) == (150, "RADIO")
+    assert round(_range_nm(ip)) == 30
+    assert (pop.alt, pop.alt_type) == (2500, "RADIO")
+    assert round(_range_nm(pop)) == 14
+    # The original attack waypoint and its tasks are still there.
+    assert attack.task == "attack-the-site"
+    assert (egress.alt, egress.alt_type) == (150, "RADIO")
+    assert land.type == "Land"
+
+
+def test_high_sead_flight_stays_high_and_shoots_from_standoff() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    sead.start(seadLowPercent=0)
+
+    ip, attack, land = sead.route("S1")
+
+    assert (ip.alt, ip.alt_type) == (9000, "BARO")
+    assert round(_range_nm(ip)) == 40
+    assert attack.task == "attack-the-site"
+    assert attack.alt == 6000
+
+
+def test_flights_in_a_package_mix_profiles_and_come_from_different_bearings() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    sead.flight("S2", 70, flight_type="DEAD")
+    sead.start(seadLowPercent=50)
+
+    first, second = sead.route("S1"), sead.route("S2")
+
+    assert first[0].alt_type != second[0].alt_type  # one high, one low
+    bearings = []
+    for route in (first, second):
+        bearings.append(math.degrees(math.atan2(route[0].y, route[0].x)))
+    assert abs(bearings[0] - bearings[1]) >= 60
+
+
+def test_package_arrives_together_by_adjusting_speed() -> None:
+    sead = SeadWorld()
+    sead.flight("NEAR", 50)
+    sead.flight("FAR", 85)
+    sead.start(seadLowPercent=100)
+
+    near_speed = sead.route("NEAR")[0].speed
+    far_speed = sead.route("FAR")[0].speed
+
+    assert far_speed > near_speed
+
+
+def test_sync_can_be_turned_off() -> None:
+    sead = SeadWorld()
+    sead.flight("NEAR", 50)
+    sead.flight("FAR", 85)
+    sead.start(seadLowPercent=100, seadSyncArrival=False)
+
+    assert sead.route("NEAR")[0].speed == sead.route("FAR")[0].speed == 240
+
+
+def test_sead_flight_is_left_alone_until_in_range() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 120)
+    sead.start(seadStartRangeNm=90)
+
+    assert sead.planned_tasks("S1") == 0
+
+
+def test_sead_flight_that_is_already_on_top_of_the_site_is_left_alone() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 12)
+    sead.start()
+
+    assert sead.planned_tasks("S1") == 0
+
+
+def test_a_flight_is_planned_once() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    sead.start()
+    sead.world.update(115)
+    sead.world.update(130)
+
+    assert sead.planned_tasks("S1") == 1
+
+
+def test_other_strikers_keep_their_route() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70, flight_type="STRIKE")
+    sead.start()
+
+    assert sead.planned_tasks("S1") == 0
+
+
+def test_sead_profiles_can_be_disabled() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    sead.start(enableSead=False)
+
+    assert sead.planned_tasks("S1") == 0
+
+
+def test_flight_that_is_defending_is_not_re_routed() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    sead.world.start()
+    sead.world.lua.execute(
+        "TacticalAI.state[1] = { mode = 'defending', cooldownUntil = 0 }"
+    )
+
+    sead.world.update(100)
+
+    assert sead.planned_tasks("S1") == 0
