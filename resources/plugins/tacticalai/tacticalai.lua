@@ -42,6 +42,13 @@ TAI.defaults = {
     fighterThreatRangeNm = 30,
     enableJettison = true,
     jettisonRangeNm = 15,
+    seadAvoidSams = true,
+    seadAvoidMarginNm = 3,
+    enableDrag = true,
+    dragSamRangeNm = 60,
+    dragMinEnemyRatio = 1,
+    dragMaxSecs = 120,
+    dragBreakRangeNm = 8,
     enableSead = true,
     seadLowPercent = 50,
     seadStartRangeNm = 90,
@@ -67,6 +74,8 @@ TAI.threats = {}
 TAI.memory = { [1] = {}, [2] = {} }
 TAI.hot = false
 TAI.seadPackages = {}
+TAI.samCache = { [1] = { time = -math.huge, list = {} }, [2] = { time = -math.huge, list = {} } }
+TAI.samFires = {}
 TAI.defending = {}
 
 -------------------------------------------------------------------------------
@@ -131,6 +140,18 @@ end
 
 local function bearing(from, to)
     return math.atan2(to.z - from.z, to.x - from.x)
+end
+
+local function unitHeading(unit)
+    local ok, position = pcall(unit.getPosition, unit)
+    if ok and position and position.x then
+        return math.atan2(position.x.z, position.x.x)
+    end
+    return nil
+end
+
+local function pointAt(origin, angle, range)
+    return { x = origin.x + math.cos(angle) * range, z = origin.z + math.sin(angle) * range }
 end
 
 local function isAirborne(group)
@@ -369,6 +390,200 @@ function TAI.fightersNear(picture, position, range)
 end
 
 -------------------------------------------------------------------------------
+-- Air defence picture
+--
+-- Where each side's SAMs, AAA and MANPADS are and how far they reach. Used to
+-- keep strike routes out of other sites' envelopes and to find a friendly SAM
+-- umbrella for a CAP to fight under.
+-------------------------------------------------------------------------------
+
+-- Classes, by how far they reach: manpads and aaa (a few km, low), shorad
+-- (under 15 km), mr (15-40 km), lr (40 km and up).
+local function samRange(unit)
+    local best
+    local ok, ammo = pcall(unit.getAmmo, unit)
+    local armed = ok and type(ammo) == "table" and #ammo > 0
+    if armed then
+        for _, item in ipairs(ammo) do
+            local reach = item.desc and item.desc.rangeMaxAltMax
+            if reach and (not best or reach > best) then
+                best = reach
+            end
+        end
+    end
+    return best, armed
+end
+
+function TAI.classifyAirDefence(unit)
+    if not unit:hasAttribute("Air Defence") or unit:hasAttribute("EWR") then
+        return nil
+    end
+    local range, armed = samRange(unit)
+    if not armed then
+        return nil -- a search radar, not a shooter
+    end
+    if unit:hasAttribute("MANPADS") then
+        return "manpads", math.min(range or 5000, 8000)
+    end
+    if unit:hasAttribute("AA_flak") or unit:hasAttribute("Mobile AAA")
+        or unit:hasAttribute("Static AAA")
+    then
+        return "aaa", math.min(range or 4000, 6000)
+    end
+    range = range or (unit:hasAttribute("SAM LR") and 75000 or 20000)
+    if range >= 40000 then
+        return "lr", range
+    elseif range >= 15000 then
+        return "mr", range
+    end
+    return "shorad", range
+end
+
+-- Every air defence shooter on a side. Rebuilt every two minutes; callers
+-- check isExist() on the unit for kills in between.
+function TAI.samThreats(side, now)
+    local cache = TAI.samCache[side]
+    if now - cache.time < 120 then
+        return cache.list
+    end
+    cache.time = now
+    local list = {}
+    for _, group in ipairs(coalition.getGroups(side, Group.Category.GROUND) or {}) do
+        for _, unit in ipairs(group:getUnits() or {}) do
+            local class, range = TAI.classifyAirDefence(unit)
+            if class then
+                local point = unit:getPoint()
+                table.insert(list, { unit = unit, x = point.x, z = point.z, r = range, class = class })
+            end
+        end
+    end
+    cache.list = list
+    return list
+end
+
+local function distToSegment(p, a, b)
+    local dx, dz = b.x - a.x, b.z - a.z
+    local length2 = dx * dx + dz * dz
+    local t = 0
+    if length2 > 0 then
+        t = math.max(0, math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / length2))
+    end
+    local closest = { x = a.x + t * dx, z = a.z + t * dz }
+    return dist2d(p, closest), closest
+end
+
+-- Whether a straight leg stays clear of every circle ({x, z, r}) by `margin`.
+function TAI.legIsClear(a, b, circles, margin)
+    for _, circle in ipairs(circles) do
+        if distToSegment(circle, a, b) < circle.r + margin then
+            return false
+        end
+    end
+    return true
+end
+
+-- Bends a path around circles by inserting waypoints. The first point may
+-- already be inside a circle (nothing to do about that); any other point
+-- inside one makes the path impossible and returns nil.
+function TAI.routeAround(path, circles, margin)
+    local result = {}
+    for _, point in ipairs(path) do
+        table.insert(result, point)
+    end
+    local guard, i = 0, 1
+    while i < #result do
+        guard = guard + 1
+        if guard > 40 then
+            return nil
+        end
+        local a, b = result[i], result[i + 1]
+        local hit
+        for _, circle in ipairs(circles) do
+            local radius = circle.r + margin
+            if dist2d(b, circle) < radius or (i > 1 and dist2d(a, circle) < radius) then
+                return nil
+            end
+            if distToSegment(circle, a, b) < radius then
+                hit = circle
+                break
+            end
+        end
+        if hit then
+            local radius = hit.r + margin
+            local _, closest = distToSegment(hit, a, b)
+            local dx, dz = closest.x - hit.x, closest.z - hit.z
+            local length = math.sqrt(dx * dx + dz * dz)
+            if length < 1 then
+                dx, dz = -(b.z - a.z), b.x - a.x
+                length = math.sqrt(dx * dx + dz * dz)
+            end
+            table.insert(result, i + 1, {
+                x = hit.x + dx / length * radius * 1.1,
+                z = hit.z + dz / length * radius * 1.1,
+            })
+        else
+            i = i + 1
+        end
+    end
+    return result
+end
+
+-- A friendly SAM envelope big enough to fight under, near a position.
+function TAI.friendlyUmbrella(side, position, now)
+    local range = TAI.option("dragSamRangeNm") * NM
+    local best, bestRange
+    for _, site in ipairs(TAI.samThreats(side, now)) do
+        if (site.class == "mr" or site.class == "lr") and site.unit:isExist() then
+            local distance = dist2d(position, site)
+            if distance <= range and (not bestRange or distance < bestRange) then
+                best, bestRange = site, distance
+            end
+        end
+    end
+    return best
+end
+
+-- A friendly ground unit has fired at an enemy aircraft: remembered so CAPs
+-- that are dragging an enemy into the SAMs know the trap has been sprung.
+function TAI.noteSamFire(event, now)
+    local shooter, weapon = event.initiator, event.weapon
+    if not shooter or not weapon then
+        return
+    end
+    local okGround, isGround = pcall(function()
+        return shooter:getDesc().category == Unit.Category.GROUND_UNIT
+    end)
+    if not okGround or not isGround then
+        return
+    end
+    local okTarget, target = pcall(weapon.getTarget, weapon)
+    if not okTarget or not target then
+        return
+    end
+    local okInfo, info = pcall(function()
+        local category = target:getDesc().category
+        if category ~= Unit.Category.AIRPLANE and category ~= Unit.Category.HELICOPTER then
+            return nil
+        end
+        if target:getCoalition() == shooter:getCoalition() then
+            return nil
+        end
+        return {
+            side = shooter:getCoalition(),
+            group = target:getGroup():getName(),
+            point = target:getPoint(),
+            time = now,
+        }
+    end)
+    if okInfo and info then
+        table.insert(TAI.samFires, info)
+        while #TAI.samFires > 20 do
+            table.remove(TAI.samFires, 1)
+        end
+    end
+end
+
+-------------------------------------------------------------------------------
 -- Sending a flight home
 -------------------------------------------------------------------------------
 
@@ -484,6 +699,187 @@ local function commitTo(state, group, contact, assigned, now, verb)
     return ok
 end
 
+-------------------------------------------------------------------------------
+-- Drag and ambush
+--
+-- A CAP that would otherwise charge an even or stronger enemy instead pulls
+-- back under a friendly SAM umbrella, so the enemy follows it into the
+-- envelope. When a friendly SAM fires, the CAP swings out to the enemy's flank
+-- and then commits, hitting it while it is busy with the missile. DCS gives a
+-- script no way to split a flight, so the whole flight flanks together.
+-------------------------------------------------------------------------------
+
+-- Replaces the route on top of the flight's task stack with one waypoint.
+local function pushRoute(state, group, point)
+    local controller = group:getController()
+    if state.routePushed then
+        pcall(controller.popTask, controller)
+    end
+    pcall(controller.pushTask, controller, {
+        id = "Mission",
+        params = { route = { points = { point } } },
+    })
+    state.routePushed = true
+end
+
+local function popRoute(state, group)
+    if state.routePushed then
+        local controller = group:getController()
+        pcall(controller.popTask, controller)
+    end
+    state.routePushed = false
+end
+
+local function orbitPoint(point, altitude)
+    return {
+        type = "Turning Point",
+        action = "Turning Point",
+        x = point.x,
+        y = point.z,
+        alt = altitude,
+        alt_type = "BARO",
+        speed = 230,
+        speed_locked = true,
+        ETA_locked = false,
+        task = {
+            id = "ComboTask",
+            params = { tasks = { {
+                number = 1, auto = false, enabled = true, id = "Orbit",
+                params = { pattern = "Circle", speed = 230, altitude = altitude },
+            } } },
+        },
+    }
+end
+
+local function endDrag(state, group, now, reason, holdOff)
+    popRoute(state, group)
+    state.mode = "normal"
+    state.target = nil
+    state.cooldownUntil = now + 90
+    if holdOff then
+        state.noDragUntil = now + 300
+    end
+    log(string.format("%s drag over (%s)", group:getName(), reason))
+end
+
+-- Starts a drag if there is a friendly umbrella to pull the contact into.
+-- Returns true when the flight is now dragging instead of committing.
+local function tryDrag(side, flight, state, group, contact, now)
+    if not TAI.option("enableDrag") or now < (state.noDragUntil or 0) then
+        return false
+    end
+    local own = #aliveUnits(group)
+    if contact.fighters == 0 or contact.fighters < own * TAI.option("dragMinEnemyRatio") then
+        return false
+    end
+    local position = leadPosition(group)
+    local contactPosition = leadPosition(contact.group)
+    local site = position and contactPosition and TAI.friendlyUmbrella(side, position, now)
+    if not site then
+        return false
+    end
+    -- The trap only works if the enemy is farther from the SAMs than we are.
+    local ours, theirs = dist2d(position, site), dist2d(contactPosition, site)
+    if theirs <= ours then
+        return false
+    end
+    local depth = math.min(ours, site.r * 0.5)
+    local point = pointAt(site, bearing(site, position), depth)
+    pushRoute(state, group, orbitPoint(point, position.y))
+    state.mode = "dragging"
+    state.target = contact.groupName
+    state.since = now
+    log(string.format("%s dragging %s into %s SAMs", group:getName(), contact.groupName,
+        site.class))
+    return true
+end
+
+-- A SAM of this flight's side has fired at an enemy aircraft close to it
+-- since the drag began; returns the shot.
+local function samFireNear(side, position, since)
+    local range = TAI.option("dragSamRangeNm") * NM
+    for _, fire in ipairs(TAI.samFires) do
+        if fire.side == side and fire.time >= since and dist2d(fire.point, position) <= range then
+            return fire
+        end
+    end
+    return nil
+end
+
+local function flankPoint(position, contact)
+    local unit = contact.units[1]
+    local heading = unit and unitHeading(unit)
+    local center = leadPosition(contact.group)
+    if not center then
+        return nil
+    end
+    if not heading then
+        heading = bearing(position, center)
+    end
+    -- Off the enemy's beam, on whichever side we are already on.
+    local left = pointAt(center, heading + math.pi / 2, 12 * NM)
+    local right = pointAt(center, heading - math.pi / 2, 12 * NM)
+    local point = dist2d(position, left) <= dist2d(position, right) and left or right
+    point.y = position.y
+    return point
+end
+
+local function updateDrag(side, picture, now)
+    local breakRange = TAI.option("dragBreakRangeNm") * NM
+    local maxTime = TAI.option("dragMaxSecs")
+    for index, flight in ipairs(TAI.flights) do
+        local state = stateFor(index)
+        if flight.side == side and flight.role == "cap"
+            and (state.mode == "dragging" or state.mode == "flanking")
+        then
+            local group = TAI.flightGroup(flight)
+            local position = group and leadPosition(group)
+            local contact = picture[state.target or ""]
+            if not group or not position then
+                state.mode = "dead"
+            elseif not contact then
+                endDrag(state, group, now, "target gone", false)
+            elseif TAI.aamCount(group) == 0 then
+                endDrag(state, group, now, "out of missiles", false)
+            elseif state.mode == "dragging" then
+                local fire = samFireNear(side, position, state.since)
+                local closest = groupDistance(group, contact.group)
+                if fire then
+                    -- The trap is sprung: take the shot's target if we can see it.
+                    local victim = picture[fire.group] or contact
+                    local point = flankPoint(position, victim)
+                    if point then
+                        pushRoute(state, group, {
+                            type = "Turning Point", action = "Turning Point",
+                            x = point.x, y = point.z, alt = point.y,
+                            alt_type = "BARO", speed = 300, speed_locked = true,
+                            ETA_locked = false,
+                        })
+                        state.mode = "flanking"
+                        state.target = victim.groupName
+                        state.flank = point
+                        state.since = now
+                        log(string.format("%s SAM fired, flanking %s", group:getName(),
+                            victim.groupName))
+                    end
+                elseif closest and closest <= breakRange then
+                    -- The enemy caught up before the SAM fired: fight.
+                    popRoute(state, group)
+                    commitTo(state, group, contact, {}, now, "caught by")
+                elseif now - state.since > maxTime then
+                    endDrag(state, group, now, "no SAM shot", true)
+                end
+            else -- flanking
+                local arrived = state.flank and dist2d(position, { x = state.flank.x, z = state.flank.z }) < 5 * NM
+                if arrived or now - state.since > 45 then
+                    popRoute(state, group)
+                    commitTo(state, group, contact, {}, now, "ambushing")
+                end
+            end
+        end
+    end
+end
+
 local function commitNewTargets(side, picture, assigned, now)
     local commitRange = TAI.option("commitRangeNm") * NM
     local leash = TAI.option("leashRangeNm") * NM
@@ -516,7 +912,7 @@ local function commitNewTargets(side, picture, assigned, now)
                         end
                     end
                 end
-                if best then
+                if best and not tryDrag(side, flight, state, group, best, now) then
                     commitTo(state, group, best, assigned, now, "committing on")
                 end
             end
@@ -673,10 +1069,13 @@ end
 -------------------------------------------------------------------------------
 
 local SEAD_PROFILES = {
+    -- High keeps out of the big envelopes; SHORAD, AAA and MANPADS can't
+    -- reach it. Low has to stay out of every one of them.
     high = { name = "high", ipRange = 40 * NM, ipAlt = 9000, ipAltType = "BARO",
-             speed = 250 },
+             speed = 250, avoid = { mr = true, lr = true } },
     low = { name = "low", ipRange = 30 * NM, ipAlt = 150, ipAltType = "RADIO",
-            popRange = 14 * NM, popAlt = 2500, speed = 240, egressRange = 20 * NM },
+            popRange = 14 * NM, popAlt = 2500, speed = 240, egressRange = 20 * NM,
+            avoid = { manpads = true, aaa = true, shorad = true, mr = true, lr = true } },
 }
 
 -- Degrees around the approach bearing, in the order flights of a package take
@@ -686,10 +1085,6 @@ local AXIS_OFFSETS = { 0, 70, -70, 140, -140, 180 }
 local function isSeadFlight(flight)
     local flightType = flight.flightType and string.upper(flight.flightType)
     return flight.role == "striker" and (flightType == "SEAD" or flightType == "DEAD")
-end
-
-local function pointAt(origin, angle, range)
-    return { x = origin.x + math.cos(angle) * range, z = origin.z + math.sin(angle) * range }
 end
 
 local function packageRecord(package)
@@ -728,37 +1123,119 @@ function TAI.pickSeadAxis(package, approach)
     return approach + math.rad(offset + jitter)
 end
 
--- Where the new legs go. `start` is the flight's position, `target` the site.
--- Returns nil when the flight is too close for the profile to make sense.
-function TAI.planSead(profile, start, target, axis)
+-- Air defence sites of the enemy that a profile has to stay out of, as
+-- circles. The target's own site (and the SHORAD that guards it) is excluded:
+-- the pop-up point is placed outside its reach.
+local SEAD_CLUSTER_RADIUS = 8 * NM
+
+local function seadCircles(profile, side, target, now)
+    local circles = {}
+    if not TAI.option("seadAvoidSams") then
+        return circles
+    end
+    for _, site in ipairs(TAI.samThreats(3 - side, now)) do
+        if profile.avoid[site.class] and site.unit:isExist()
+            and dist2d(site, target) > SEAD_CLUSTER_RADIUS
+        then
+            table.insert(circles, { x = site.x, z = site.z, r = site.r })
+        end
+    end
+    return circles
+end
+
+local function insideAny(point, circles, margin)
+    for _, circle in ipairs(circles) do
+        if dist2d(point, circle) < circle.r + margin then
+            return true
+        end
+    end
+    return false
+end
+
+-- Where the new legs go. `start` is the flight's position, `target` the site,
+-- `circles` the other air defence to stay out of. The attack itself (initial
+-- point, pop-up, the run at the site, the way out) is flown as drawn, so a
+-- plan whose attack legs touch a circle is refused; only the way to the
+-- initial point is bent around threats. Returns nil if there is no safe plan.
+function TAI.planSead(profile, start, target, axis, circles, margin)
+    circles = circles or {}
+    margin = margin or 0
     local distance = dist2d(start, target)
     local ipRange = math.min(profile.ipRange, distance - 3 * NM)
     if ipRange < 12 * NM then
         return nil
     end
-    local plan = {
-        profile = profile,
-        ip = pointAt(target, axis, ipRange),
-        legs = {},
-    }
+    local plan = { profile = profile, ip = pointAt(target, axis, ipRange), detours = {} }
     plan.ip.alt, plan.ip.altType = profile.ipAlt, profile.ipAltType
-    local points = { plan.ip }
+    local attack = { plan.ip }
     if profile.popRange and profile.popRange < ipRange then
         plan.pop = pointAt(target, axis, profile.popRange)
         plan.pop.alt, plan.pop.altType = profile.popAlt, "RADIO"
-        table.insert(points, plan.pop)
+        table.insert(attack, plan.pop)
     end
+    table.insert(attack, target)
     if profile.egressRange then
         plan.egress = pointAt(target, axis, profile.egressRange)
         plan.egress.alt, plan.egress.altType = profile.ipAlt, profile.ipAltType
+        table.insert(attack, plan.egress)
     end
-    local length, previous = 0, start
-    for _, point in ipairs(points) do
-        length = length + dist2d(previous, point)
-        previous = point
+    for i, point in ipairs(attack) do
+        if insideAny(point, circles, margin) then
+            return nil
+        end
+        if i > 1 and not TAI.legIsClear(attack[i - 1], point, circles, margin) then
+            return nil
+        end
     end
-    plan.length = length + dist2d(previous, target)
+
+    local approach = TAI.routeAround({ start, plan.ip }, circles, margin)
+    if not approach then
+        return nil
+    end
+    local path = { start }
+    for i = 2, #approach - 1 do
+        local detour = { x = approach[i].x, z = approach[i].z,
+                         alt = profile.ipAlt, altType = profile.ipAltType }
+        table.insert(plan.detours, detour)
+        table.insert(path, detour)
+    end
+    table.insert(path, plan.ip)
+    if plan.pop then
+        table.insert(path, plan.pop)
+    end
+    table.insert(path, target)
+    local length = 0
+    for i = 2, #path do
+        length = length + dist2d(path[i - 1], path[i])
+    end
+    plan.length = length
     return plan
+end
+
+-- A plan for the drawn profile that keeps clear of other air defence. If the
+-- chosen approach bearing won't do, tries others around the target, and a low
+-- profile that can't find any falls back to a high one.
+local SEAD_BEARING_TRIES = { 0, 25, -25, 50, -50, 75, -75, 100, -100 }
+
+function TAI.safeSeadPlan(profile, member, axis, side, now)
+    local margin = TAI.option("seadAvoidMarginNm") * NM
+    local candidates = { profile }
+    if profile.name == "low" then
+        table.insert(candidates, SEAD_PROFILES.high)
+    end
+    for _, candidate in ipairs(candidates) do
+        local circles = seadCircles(candidate, side, member.flight.target, now)
+        for _, offset in ipairs(SEAD_BEARING_TRIES) do
+            local tried = axis + math.rad(offset)
+            local plan = TAI.planSead(candidate, member.position, member.flight.target,
+                tried, circles, margin)
+            if plan then
+                plan.axis = tried
+                return plan
+            end
+        end
+    end
+    return nil
 end
 
 local function seadPoint(point, speed)
@@ -796,7 +1273,11 @@ end
 -- The flight's own route with the way to the target replaced. Everything from
 -- the target waypoint on (its tasks, the egress, the landing) is kept.
 function TAI.seadRoute(route, index, plan, speed)
-    local points = { seadPoint(plan.ip, speed) }
+    local points = {}
+    for _, detour in ipairs(plan.detours or {}) do
+        table.insert(points, seadPoint(detour, speed))
+    end
+    table.insert(points, seadPoint(plan.ip, speed))
     if plan.pop then
         table.insert(points, seadPoint(plan.pop, speed))
     end
@@ -854,10 +1335,13 @@ local function updateSead(side, now)
                 local approach = bearing(member.flight.target, member.position)
                 local profile = TAI.pickSeadProfile(package)
                 local axis = TAI.pickSeadAxis(package, approach)
-                local plan = TAI.planSead(profile, member.position, member.flight.target, axis)
+                local plan = TAI.safeSeadPlan(profile, member, axis, side, now)
                 if plan then
                     member.route, member.index, member.plan = route, index, plan
                     table.insert(planned, member)
+                else
+                    log(string.format("%s: no approach clear of other air defence, "
+                        .. "keeping the planned route", member.group:getName()))
                 end
             end
         end
@@ -881,7 +1365,7 @@ local function updateSead(side, now)
             member.state.seadProfile = member.plan.profile.name
             log(string.format("%s %s %s approach, %.0f deg, %.0f m/s",
                 member.group:getName(), member.flight.flightType,
-                member.plan.profile.name, math.deg(bearing(member.flight.target, member.plan.ip)),
+                member.plan.profile.name, math.deg(member.plan.axis),
                 speed))
         end
     end
@@ -931,14 +1415,6 @@ local function normalise(angle)
     while angle > math.pi do angle = angle - 2 * math.pi end
     while angle < -math.pi do angle = angle + 2 * math.pi end
     return angle
-end
-
-local function unitHeading(unit)
-    local ok, position = pcall(unit.getPosition, unit)
-    if ok and position and position.x then
-        return math.atan2(position.x.z, position.x.x)
-    end
-    return nil
 end
 
 local function groundHeight(point)
@@ -1028,7 +1504,11 @@ end
 -- A missile has been fired. Tracks it if it is a radar missile aimed at one of
 -- the flights this script manages.
 function TAI.onShot(event, now)
-    if not TAI.flights or not TAI.option("enableDefense") then
+    if not TAI.flights then
+        return
+    end
+    TAI.noteSamFire(event, now)
+    if not TAI.option("enableDefense") then
         return
     end
     local weapon = event.weapon
@@ -1243,6 +1723,7 @@ function TAI.update(now)
         local assigned = {}
         if TAI.option("enableCommit") then
             assigned = updateCommitted(side, now)
+            updateDrag(side, picture, now)
             commitNewTargets(side, picture, assigned, now)
         end
         if TAI.option("enableMerge") then

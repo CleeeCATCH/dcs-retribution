@@ -48,7 +48,8 @@ AI = { Option = { Air = {
 } } }
 
 units, groups, routes = {}, {}, {}
-coalition = { getGroups = function() return {} end }
+samGroups = { [1] = {}, [2] = {} }
+coalition = { getGroups = function(side) return samGroups[side] or {} end }
 mist = {
     DBs = { unitsByName = {} },
     utils = { deepCopy = function(t)
@@ -60,7 +61,7 @@ mist = {
 }
 
 Unit = {
-    Category = { AIRPLANE = 0, HELICOPTER = 1 },
+    Category = { AIRPLANE = 0, HELICOPTER = 1, GROUND_UNIT = 2 },
     getByName = function(name) return units[name] end,
 }
 Group.getByName = function(name) return groups[name] end
@@ -132,6 +133,21 @@ function makeWeapon(guidance, targetName, x, z)
     end
     function weapon:getTarget() return units[self.target] end
     return weapon
+end
+
+-- A ground air defence unit. `attribute` is its DCS class ("SAM LR", ...) and
+-- `range` how far its missiles reach, in metres.
+function makeSam(name, side, x, z, attribute, range)
+    local unit = makeUnit(name, side, x, z,
+        { ["Air Defence"] = true, [attribute] = true }, 0)
+    unit.range = range
+    function unit:getDesc() return { category = Unit.Category.GROUND_UNIT } end
+    function unit:getAmmo()
+        return { { count = 4, desc = { category = 1, rangeMaxAltMax = self.range } } }
+    end
+    local group = makeGroup(name .. "-G", 900 + #samGroups[side], { unit })
+    table.insert(samGroups[side], group)
+    return unit
 end
 
 function kill(groupName)
@@ -878,3 +894,275 @@ def test_flight_that_is_defending_is_not_re_routed() -> None:
     sead.world.update(100)
 
     assert sead.planned_tasks("S1") == 0
+
+
+def _sam(
+    world: World, name: str, side: int, x_nm: float, z_nm: float, kind: str, km: int
+) -> None:
+    world.lua.execute(
+        f"makeSam('{name}', {side}, {x_nm * NM}, {z_nm * NM}, '{kind}', {km * 1000})"
+    )
+
+
+def _min_distance_nm(
+    route: list[Any], start_nm: float, x_nm: float, z_nm: float
+) -> float:
+    """Closest approach of the route (start included) to a point, in nm."""
+    points = [(start_nm * NM, 0.0)] + [(float(p.x), float(p.y)) for p in route]
+    best = float("inf")
+    for (ax, ay), (bx, by) in zip(points, points[1:]):
+        dx, dy = bx - ax, by - ay
+        length2 = dx * dx + dy * dy
+        t = 0.0
+        if length2:
+            t = max(
+                0.0,
+                min(1.0, ((x_nm * NM - ax) * dx + (z_nm * NM - ay) * dy) / length2),
+            )
+        cx, cy = ax + t * dx, ay + t * dy
+        best = min(best, ((cx - x_nm * NM) ** 2 + (cy - z_nm * NM) ** 2) ** 0.5 / NM)
+    return best
+
+
+def test_route_around_bends_a_path_around_a_circle() -> None:
+    world = World()
+    result = world.lua.eval("""(function()
+            local path = TacticalAI.routeAround(
+                { { x = 0, z = 0 }, { x = 100000, z = 0 } },
+                { { x = 50000, z = 0, r = 10000 } }, 2000)
+            return #path, path[2].z
+        end)()""")
+    count, offset = result
+    assert count == 3
+    assert abs(offset) >= 12000
+
+
+def test_route_around_refuses_a_path_that_ends_inside_a_circle() -> None:
+    world = World()
+    assert world.lua.eval("""TacticalAI.routeAround(
+                { { x = 0, z = 0 }, { x = 50000, z = 0 } },
+                { { x = 50000, z = 0, r = 10000 } }, 2000)""") is None
+
+
+def test_low_sead_flight_does_not_fly_low_over_short_range_sam() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    # A SHORAD sits right on the low initial point.
+    _sam(sead.world, "TOR", 1, 30, 0, "SAM TR", 8)
+    sead.start(seadLowPercent=100)
+
+    route = sead.route("S1")
+
+    assert route[0].alt == 150  # still a low approach, just from elsewhere
+    assert _min_distance_nm(route[:-1], 70, 30, 0) > 4.3 + 3 - 0.2
+
+
+def test_low_sead_flight_bends_its_way_in_around_a_site_on_the_path() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    _sam(sead.world, "ZSU", 1, 50, 0, "AA_flak", 3)
+    sead.start(seadLowPercent=100)
+
+    route = sead.route("S1")
+
+    # A waypoint was added between the flight and the initial point.
+    assert len(route) == 6
+    assert _min_distance_nm(route[:-1], 70, 50, 0) > 1.6 + 3 - 0.2
+
+
+def test_low_sead_flight_goes_high_when_every_low_approach_is_covered() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    for i, degrees in enumerate(range(-120, 121, 15)):
+        angle = math.radians(degrees)
+        _sam(
+            sead.world,
+            f"SR{i}",
+            1,
+            30 * math.cos(angle),
+            30 * math.sin(angle),
+            "SAM TR",
+            8,
+        )
+    sead.start(seadLowPercent=100)
+
+    route = sead.route("S1")
+
+    # SHORAD cannot reach 9,000 m, so the high profile is still safe.
+    assert (route[0].alt, route[0].alt_type) == (9000, "BARO")
+
+
+def test_high_sead_flight_ignores_short_range_defences() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    _sam(sead.world, "TOR", 1, 50, 0, "SAM TR", 8)
+    sead.start(seadLowPercent=0)
+
+    assert len(sead.route("S1")) == 3
+
+
+def test_the_targets_own_defences_do_not_block_the_attack() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    _sam(sead.world, "ESCORT-TOR", 1, 3, 0, "SAM TR", 8)
+    sead.start(seadLowPercent=100)
+
+    route = sead.route("S1")
+
+    assert len(route) == 5
+    assert round(_range_nm(route[1])) == 14  # pop-up point as normal
+
+
+def test_sam_avoidance_can_be_turned_off() -> None:
+    sead = SeadWorld()
+    sead.flight("S1", 70)
+    _sam(sead.world, "TOR", 1, 30, 0, "SAM TR", 8)
+    sead.start(seadLowPercent=100, seadAvoidSams=False)
+
+    assert round(_range_nm(sead.route("S1")[0])) == 30
+
+
+def test_search_radars_are_not_a_threat() -> None:
+    world = World()
+    world.lua.execute(
+        "local u = makeSam('SR', 1, 0, 0, 'SAM SR', 80000);"
+        "u.getAmmo = function() return {} end"
+    )
+    assert world.lua.eval("#TacticalAI.samThreats(1, 0)") == 0
+
+
+class DragWorld:
+    """A CAP at the origin, a friendly SAM behind it and bandits ahead."""
+
+    def __init__(self, bandits: int = 2, bandit_x_nm: float = 40) -> None:
+        self.world = World()
+        self.world.group("CAP", 2, 1, 2, x_nm=0)
+        self.world.group("BANDIT", 1, 50, bandits, x_nm=bandit_x_nm)
+        self.world.flight("CAP", 2, "cap", 2, anchorX=0, anchorY=0)
+
+    def sam(self, x_nm: float = -20) -> None:
+        _sam(self.world, "SA10", 2, x_nm, 0, "SAM LR", 60)
+
+    def start(self, **options: Any) -> None:
+        self.world.start(**options)
+
+    def pushed_ids(self) -> list[str]:
+        pushed = self.world.controller("CAP").pushed
+        return [pushed[i].id for i in range(1, len(pushed) + 1)]
+
+    def sam_fires(self, now: float) -> None:
+        self.world.lua.execute(
+            f"TacticalAI.noteSamFire({{ initiator = units['SA10'],"
+            f" weapon = makeWeapon({SARH}, 'BANDIT-0', 0, 0) }}, {now})"
+        )
+
+
+def test_cap_drags_an_even_fight_under_friendly_sams() -> None:
+    drag = DragWorld()
+    drag.sam()
+    drag.start()
+
+    drag.world.update(100)
+
+    assert drag.world.mode("CAP") == "dragging"
+    assert drag.pushed_ids() == ["Mission"]
+    point = drag.world.controller("CAP").pushed[1].params.route.points[1]
+    # Pulled back towards the SAM, not out at the bandits.
+    assert point.x < 5 * NM
+
+
+def test_cap_without_a_friendly_sam_just_commits() -> None:
+    drag = DragWorld()
+    drag.start()
+
+    drag.world.update(100)
+
+    assert drag.world.mode("CAP") == "committed"
+    assert drag.pushed_ids() == ["AttackGroup"]
+
+
+def test_cap_does_not_drag_a_weaker_enemy() -> None:
+    drag = DragWorld(bandits=1)
+    drag.sam()
+    drag.start()
+
+    drag.world.update(100)
+
+    assert drag.world.mode("CAP") == "committed"
+
+
+def test_cap_does_not_drag_an_enemy_already_inside_the_umbrella() -> None:
+    drag = DragWorld(bandit_x_nm=-35)
+    drag.sam()
+    drag.start()
+
+    drag.world.update(100)
+
+    assert drag.world.mode("CAP") == "committed"
+
+
+def test_drag_can_be_disabled() -> None:
+    drag = DragWorld()
+    drag.sam()
+    drag.start(enableDrag=False)
+
+    drag.world.update(100)
+
+    assert drag.world.mode("CAP") == "committed"
+
+
+def test_cap_flanks_then_commits_when_a_friendly_sam_fires() -> None:
+    drag = DragWorld()
+    drag.sam()
+    drag.start()
+    drag.world.update(100)
+
+    drag.sam_fires(105)
+    drag.world.update(110)
+    assert drag.world.mode("CAP") == "flanking"
+
+    drag.world.update(160)  # the flank leg has run its time
+    assert drag.world.mode("CAP") == "committed"
+    assert drag.pushed_ids() == ["Mission", "Mission", "AttackGroup"]
+    # Each route pushed for the drag and the flank was popped again.
+    assert drag.world.controller("CAP").popped == 2
+
+
+def test_a_friendly_sam_shot_from_before_the_drag_does_not_spring_it() -> None:
+    drag = DragWorld()
+    drag.sam()
+    drag.start()
+    drag.sam_fires(50)
+    drag.world.update(100)
+
+    drag.world.update(110)
+
+    assert drag.world.mode("CAP") == "dragging"
+
+
+def test_cap_fights_when_the_enemy_catches_up_before_the_sam_fires() -> None:
+    drag = DragWorld()
+    drag.sam()
+    drag.start()
+    drag.world.update(100)
+
+    drag.world.lua.execute(
+        f"units['BANDIT-0'].x = {6 * NM}; units['BANDIT-1'].x = {6 * NM}"
+    )
+    drag.world.update(110)
+
+    assert drag.world.mode("CAP") == "committed"
+
+
+def test_drag_gives_up_when_no_sam_fires_and_does_not_repeat() -> None:
+    drag = DragWorld()
+    drag.sam()
+    drag.start(dragMaxSecs=120)
+    drag.world.update(100)
+
+    drag.world.update(230)
+    assert drag.world.mode("CAP") == "normal"
+    assert drag.world.controller("CAP").popped == 1
+
+    drag.world.update(330)  # off cooldown, but it won't be dragged again
+    assert drag.world.mode("CAP") == "committed"

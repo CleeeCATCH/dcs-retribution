@@ -1,6 +1,6 @@
 {
     "nameInUI": "Tactical AI",
-    "descriptionInUI": "Makes AI flights react to the air battle during the mission: CAPs commit on contacts their AWACS/EWRs/fighters see and share targets out, outnumbered fighters low on missiles retreat, strikes that lose their escort turn back when enemy fighters appear, and strikers may jettison bombs to defend. Flights that a radar missile is fired at go cold or notch it, depending on their AI skill. SEAD/DEAD flights pick a high or low approach and attack from different bearings, timed to arrive together.",
+    "descriptionInUI": "Makes AI flights react to the air battle during the mission: CAPs commit on contacts their AWACS/EWRs/fighters see and share targets out, outnumbered fighters low on missiles retreat, strikes that lose their escort turn back when enemy fighters appear, and strikers may jettison bombs to defend. Flights that a radar missile is fired at go cold or notch it, depending on their AI skill. SEAD/DEAD flights pick a high or low approach and attack from different bearings, timed to arrive together and routed clear of other SAMs. CAPs drag stronger enemies under friendly SAMs and flank them when the SAMs fire.",
     "defaultValue": false,
     "specificOptions": [
         {
@@ -97,9 +97,54 @@
             "defaultValue": 90
         },
         {
+            "nameInUI": "SEAD/DEAD approaches stay out of other SAM, AAA and MANPADS envelopes",
+            "mnemonic": "seadAvoidSams",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "Keep this far outside other air defence (nm)",
+            "mnemonic": "seadAvoidMarginNm",
+            "minimumValue": 0,
+            "maximumValue": 15,
+            "defaultValue": 3
+        },
+        {
             "nameInUI": "SEAD/DEAD package arrives at the same time from different bearings",
             "mnemonic": "seadSyncArrival",
             "defaultValue": true
+        },
+        {
+            "nameInUI": "CAP drags even or stronger enemies under friendly SAMs and ambushes when they fire",
+            "mnemonic": "enableDrag",
+            "defaultValue": true
+        },
+        {
+            "nameInUI": "Use a friendly SAM within (nm) of the CAP",
+            "mnemonic": "dragSamRangeNm",
+            "minimumValue": 10,
+            "maximumValue": 150,
+            "defaultValue": 60
+        },
+        {
+            "nameInUI": "Drag when enemy fighters per own aircraft is at least",
+            "mnemonic": "dragMinEnemyRatio",
+            "minimumValue": 1,
+            "maximumValue": 5,
+            "defaultValue": 1
+        },
+        {
+            "nameInUI": "Give up the drag after (seconds)",
+            "mnemonic": "dragMaxSecs",
+            "minimumValue": 30,
+            "maximumValue": 600,
+            "defaultValue": 120
+        },
+        {
+            "nameInUI": "Fight anyway if the enemy gets within (nm) during a drag",
+            "mnemonic": "dragBreakRangeNm",
+            "minimumValue": 2,
+            "maximumValue": 30,
+            "defaultValue": 8
         },
         {
             "nameInUI": "Fighters engage anything that gets within merge range",
