@@ -3,3 +3,5 @@ year: 2015
 fallback: GBU-32(V)2/B
 clsids:
   - "{MIG29MU2_JDAM-ER}"   # JDAM-ER - 450 kg GPS Guided Mk-83 GP bomb
+  - "{POBIT_F16V_LJDAM_ER}"   # F-16V mod (Pobit): LJDAM-ER
+  - "{POBIT_F16V_BRU57_2_LJDAM_ER}"   # F-16V mod (Pobit): BRU-57 with 2 x LJDAM-ER

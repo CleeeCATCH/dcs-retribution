@@ -4,3 +4,4 @@ year: 2005
 fallback: AIM-9X
 clsids:
   - "{AIM-2000}"   # AIM-2000 IRIS-T IR AAM
+  - "{POBIT_F16V_AIM2000}"   # F-16V mod (Pobit): AIM-2000 IRIS-T

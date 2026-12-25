@@ -252,7 +252,7 @@ class GeneratorOptions(QtWidgets.QWizardPage):
             ("F-15EX Eagle II / F-15IA (V3 by Spino, EFM)", self.f15ex),
             ("F-15I Ra'am (v1.0 by IDF Mods Project)", self.f_15_idf),
             ("F-16I Sufa & F-16D (v3.6 by IDF Mods Project)", self.f_16_idf),
-            ("F-16V (by Pobit, F-16C bl.50 SDB/CFT/AAQ-13 stores)", self.f16v_pobit),
+            ("F-16V (by Pobit, F-16C bl.50 extra weapons and CFT)", self.f16v_pobit),
             ("F-22A Raptor (v2.0.0 released May 2025)", self.f22_raptor),
             ("F-22A Raptor Enhancement Mod (BHOOP EFM + NIGHTSTORM)", self.f22_efm),
             ("F-35A/B/C Lightning II (v2.9.2.103 FC3 EFM)", self.vsnf35),

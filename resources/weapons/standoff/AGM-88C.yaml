@@ -12,3 +12,6 @@ clsids:
   - "{SUPERHORNET_PYLON_09_IB_AR_1X_AGM-88}"   #  [ STA 08	  | SUU79 | LAU118 ] - 1x AGM-88C HARM - High Speed Anti-Radiation Missile
   - "{SUPERHORNET_PYLON_09_MB_AR_1X_AGM-88}"   #  [ STA 09	  | SUU79 | LAU118 ] - 1x AGM-88C HARM - High Speed Anti-Radiation Missile
   - "{SUPERHORNET_PYLON_10_OB_AR_1X_AGM-88}"   #  [ STA 10	  | SUU80 | LAU118 ] - 1x AGM-88C HARM - High Speed Anti-Radiation Missile
+  - "{POBIT_F16V_AGM88F}"   # F-16V mod (Pobit): AGM-88F HARM
+  - "{POBIT_F16V_AGM88E}"   # F-16V mod (Pobit): AGM-88E HARM
+  - "{POBIT_F16V_SIAW}"   # F-16V mod (Pobit): AGM-88J HARM

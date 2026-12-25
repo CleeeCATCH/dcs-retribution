@@ -75,3 +75,4 @@ clsids:
   - "{F15EX_AIM-120C-8_STA11B}"   # AIM-120C-8 AMRAAM - Active Radar AAM (Station 11B) (F-15EX)
   - "{F15EX_AIM-120C-8_STA2A}"   # AIM-120C-8 AMRAAM - Active Radar AAM (Station 2A) (F-15EX)
   - "{F15EX_AIM-120C-8_STA2B}"   # AIM-120C-8 AMRAAM - Active Radar AAM (Station 2B) (F-15EX)
+  - "{POBIT_F16V_AIM120C7}"   # F-16V mod (Pobit): AIM-120C-7 AMRAAM

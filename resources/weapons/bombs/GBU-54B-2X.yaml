@@ -4,3 +4,4 @@ fallback: 2xGBU-38
 clsids:
   - "{BRU-70A_2*GBU-54_RIGHT}"
   - "{BRU-70A_2*GBU-54_LEFT}"
+  - "{POBIT_F16V_BRU57_2_GBU54}"   # F-16V mod (Pobit): BRU-57 with 2 x GBU-54 LJDAM

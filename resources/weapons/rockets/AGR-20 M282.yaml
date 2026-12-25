@@ -3,3 +3,7 @@ year: 2012
 fallback: AGM-65E2/L
 clsids:
   - "{LAU-131 - 7 AGR-20 M282}"
+  - "{POBIT_F16V_APKWS_M282}"   # F-16V mod (Pobit): TER-9/A with 1 x LAU-131 APKWS M282
+  - "{POBIT_F16V_APKWS_M282_BRU42_2L}"   # F-16V mod (Pobit): TER-9/A with 2 x LAU-131 APKWS M282 2L
+  - "{POBIT_F16V_APKWS_M282_BRU42_2R}"   # F-16V mod (Pobit): TER-9/A with 2 x LAU-131 APKWS M282 2R
+  - "{POBIT_F16V_APKWS_M282_BRU42_3}"   # F-16V mod (Pobit): TER-9/A with 3 x LAU-131 APKWS M282

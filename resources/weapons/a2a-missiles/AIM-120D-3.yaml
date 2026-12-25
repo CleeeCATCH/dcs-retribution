@@ -26,3 +26,4 @@ clsids:
   - "{F15EX_AIM-120D_STA11B}"   # AIM-120D P3I AMRAAM - Active Radar AAM (Station 11B) (F-15EX)
   - "{F15EX_AIM-120D_STA2A}"   # AIM-120D P3I AMRAAM - Active Radar AAM (Station 2A) (F-15EX)
   - "{F15EX_AIM-120D_STA2B}"   # AIM-120D P3I AMRAAM - Active Radar AAM (Station 2B) (F-15EX)
+  - "{POBIT_F16V_AIM120D}"   # F-16V mod (Pobit): AIM-120D AMRAAM
